@@ -1,0 +1,1 @@
+Illustrations KevAce : générer chaque prompt, convertir en WebP (titre et courts 1920x1080 q80, portraits 900x1200 q82), déposer dans src/assets/art/<nom>.webp. Le jeu les charge automatiquement (src/ui/art.ts) et garde le rendu vectoriel si l'image manque.
