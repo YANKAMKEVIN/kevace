@@ -13,6 +13,9 @@ const FAR = HALF_L + 6.5;
 const STAND_ROWS = 5;
 const CROWD_SHIRTS = ['#f4ead2', '#e4572e', '#f2b632', '#2a8c8c', '#ffffff', '#6a3d9a', '#f27ba6', '#3f8fd1', '#2e8b57'];
 
+/** Part haute de l'affiche utilisée comme décor (ciel + paysage). */
+const SKY_CROP = 0.5;
+
 export function drawBackdrop(ctx: Ctx, cam: Camera, v: VenueDef, art: HTMLImageElement | null): void {
   const W = cam.vp.w;
   const wallTop = cam.project(0, FAR, 1.1).y;
@@ -25,12 +28,14 @@ export function drawBackdrop(ctx: Ctx, cam: Camera, v: VenueDef, art: HTMLImageE
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, wallTop + 2);
   if (art && art.complete && art.naturalWidth > 0) {
-    // Illustration peinte : recadrage « cover » ancré en bas, au-dessus des tribunes.
+    // Illustration peinte : on ne garde que le haut (ciel + décor lointain), recadré « cover »
+    // et ancré juste au-dessus des tribunes ; le court peint du bas de l'affiche est écarté.
     const area = standTop + (wallTop - standTop) * 0.35;
-    const scale = Math.max(W / art.naturalWidth, area / art.naturalHeight);
+    const srcH = art.naturalHeight * SKY_CROP;
+    const scale = Math.max(W / art.naturalWidth, area / srcH);
     const dw = art.naturalWidth * scale;
-    const dh = art.naturalHeight * scale;
-    ctx.drawImage(art, (W - dw) / 2, area - dh, dw, dh);
+    const dh = srcH * scale;
+    ctx.drawImage(art, 0, 0, art.naturalWidth, srcH, (W - dw) / 2, area - dh, dw, dh);
   } else {
     sceneFor(ctx, v, W, standTop);
   }

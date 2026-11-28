@@ -39,6 +39,10 @@ export class Renderer {
     this.trail = [];
     this.fx.marks = [];
     this.prerender();
+    // L'illustration se charge en asynchrone : on refait le décor dès qu'elle est prête.
+    if (art && !(art.complete && art.naturalWidth > 0)) {
+      art.addEventListener('load', () => { if (this.art === art) this.prerender(); }, { once: true });
+    }
   }
 
   resize(vp: Viewport, quality: 'basse' | 'haute'): void {
