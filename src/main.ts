@@ -1,0 +1,36 @@
+import '@fontsource/fraunces/600.css';
+import '@fontsource/fraunces/900.css';
+import '@fontsource/fraunces/900-italic.css';
+import '@fontsource/dm-sans/400.css';
+import '@fontsource/dm-sans/700.css';
+import './ui/styles.css';
+import { App } from './game/app';
+
+const root = document.getElementById('app')!;
+const app = new App(root);
+app.go('title');
+
+/** Point d'accès pour le parcours automatisé (tests de bout en bout). */
+declare global {
+  interface Window {
+    __kevace: {
+      app: App;
+      screen: () => string;
+      match: () => { phase: string; rally: number; score: unknown; over: boolean } | null;
+      setAuto: (on: boolean, speed?: number) => void;
+      career: () => unknown;
+      fps: () => number;
+    };
+  }
+}
+window.__kevace = {
+  app,
+  screen: () => app.screen,
+  match: () => {
+    const e = app.runner?.engine;
+    return e ? { phase: e.phase, rally: e.rally, score: e.score, over: e.over } : null;
+  },
+  setAuto: (on, speed = 1) => app.runner?.setAuto(on, speed),
+  career: () => app.career,
+  fps: () => app.runner?.fps ?? 0,
+};
