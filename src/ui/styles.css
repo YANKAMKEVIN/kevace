@@ -269,3 +269,15 @@ table.rank, table.mstats { width: 100%; border-collapse: collapse; background: #
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 30px); background: var(--ink); color: var(--cream); padding: 0.6rem 1.1rem; border-radius: 999px; opacity: 0; transition: all 0.3s; z-index: 100; font-weight: 700; max-width: 90vw; text-align: center; }
 .toast.in { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Encoche, îlot et barre d'accueil (iPhone, Android à découpe) : le contenu reste dans la zone sûre,
+   les fonds vont jusqu'aux bords. env() vaut 0 sur ordinateur : rien ne bouge. */
+:root { --safe-t: env(safe-area-inset-top, 0px); --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px); }
+.title-inner { padding: calc(1.5rem + var(--safe-t)) max(1.5rem, var(--safe-r)) calc(1.5rem + var(--safe-b)) max(1.5rem, var(--safe-l)); }
+.screen.paper { padding-left: max(clamp(0.8rem, 3vw, 2rem), var(--safe-l)); padding-right: max(clamp(0.8rem, 3vw, 2rem), var(--safe-r)); }
+.bar { padding-top: calc(1rem + var(--safe-t)); }
+.hub-head { padding-top: calc(0.8rem + var(--safe-t)); }
+.intro-screen { padding: calc(1.5rem + var(--safe-t)) max(1rem, var(--safe-r)) calc(2rem + var(--safe-b)) max(1rem, var(--safe-l)); }
+.hud { inset: var(--safe-t) var(--safe-r) 0 var(--safe-l); }
+.touch { left: var(--safe-l); right: var(--safe-r); }
+.toast { bottom: calc(24px + var(--safe-b)); }
