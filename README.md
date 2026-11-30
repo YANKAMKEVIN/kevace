@@ -27,6 +27,21 @@ Tennis arcade original, jouable au clavier, à la manette ou au doigt sur télé
 
 Appuyer tôt charge le coup : plus la charge est longue et le joueur bien placé, plus la frappe est précise et puissante.
 
+## Appli Android
+
+L'APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevace/releases/latest/download/kevace.apk> (l'ouvrir, puis autoriser l'installation).
+
+- Plein écran, écran toujours allumé, icône et écran de démarrage tirés de l'illustration du titre (la joueuse devant le soleil).
+- Commandes tactiles : joystick sous le pouce gauche, boutons de frappe et coup signature à droite.
+- Bouton retour :
+  - en plein match, il met en pause, puis reprend (jamais d'abandon accidentel) ;
+  - ailleurs, il fait comme le bouton « Retour » de l'écran (le circuit ramène au titre, carrière sauvegardée) ;
+  - au titre, il quitte l'appli.
+- Quand l'appli passe derrière, le match se met en pause, le son se coupe et la carrière est sauvegardée.
+- Tout est embarqué, polices comprises : l'appli marche hors ligne.
+
+La CI (`.github/workflows/android.yml`) construit l'APK, le fait jouer au doigt sur un émulateur Android (`e2e/android.mjs` : carrière, tournoi, vrai match au joystick tactile, bouton retour, arrière-plan, paysage) puis le publie dans les Releases à chaque fusion. Signature : secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD`, créés par `bash mobile/creer-cle.sh`.
+
 ## Technique
 
 - Vite + TypeScript strict, code modulaire (`core`, `data`, `match`, `career`, `save`, `render`, `input`, `audio`, `ui`, `game`).

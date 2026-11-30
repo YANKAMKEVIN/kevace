@@ -19,6 +19,7 @@ import { hubScreen } from '../ui/screens/hub';
 import { bracketScreen, introScreen, resultScreen, type ResultView } from '../ui/screens/tournament';
 import { quickScreen, drillsScreen, DRILL_MEDALS } from '../ui/screens/quick';
 import { toast } from '../ui/dom';
+import { BOUTONS_RETOUR, type ActionRetour, type EtatRetour } from '../native/retour';
 
 export type ScreenName = 'title' | 'slots' | 'new-career' | 'hub' | 'bracket' | 'intro' | 'match' | 'result' | 'quick' | 'drills' | 'options' | 'help';
 
@@ -102,6 +103,37 @@ export class App {
     this.slot = slot;
     this.save = newSave(career);
     this.playStart = performance.now();
+    this.persist();
+  }
+
+  // ——— Appli Android ———
+
+  /** Bouton « retour » de l'écran affiché, s'il en a un. */
+  private boutonRetour(): HTMLElement | null {
+    for (const sel of BOUTONS_RETOUR) {
+      const el = this.root.querySelector<HTMLElement>(sel);
+      if (el && !(el as HTMLButtonElement).disabled) return el;
+    }
+    return null;
+  }
+
+  /** Ce que voit le joueur (bouton retour du téléphone). */
+  etatRetour(): EtatRetour {
+    return { ecran: this.screen, pause: this.runner?.isPaused ?? false, fini: this.runner?.isEnded ?? false, bouton: !!this.boutonRetour() };
+  }
+
+  /** Applique l'action du bouton retour (sauf « quitter »). */
+  retour(a: Exclude<ActionRetour, 'quitter'>): void {
+    if (a === 'pause' || a === 'reprendre') this.runner?.pause(a === 'pause');
+    else if (a === 'bouton') this.boutonRetour()?.click();
+    else if (a === 'titre') this.go('title');
+  }
+
+  /** L'appli passe derrière (true) ou revient (false) : match en pause, son coupé, carrière sauvegardée. */
+  veille(active: boolean): void {
+    this.audio.suspend(active);
+    if (!active) return;
+    this.runner?.pause(true);
     this.persist();
   }
 

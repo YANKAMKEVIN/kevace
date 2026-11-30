@@ -132,6 +132,9 @@ export class MatchRunner {
     }
   }
 
+  get isPaused(): boolean { return this.paused; }
+  get isEnded(): boolean { return this.ended || this.engine.over; }
+
   pause(on: boolean): void {
     if (this.ended) return;
     this.paused = on;
