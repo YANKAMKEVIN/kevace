@@ -110,7 +110,9 @@ jobs:
           cores: 4
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          # Rendu logiciel dans Android même : avec swiftshader côté hôte, l'émulateur s'arrêtait net
+          # pendant les parties (moteur graphique de l'hôte), sans trace dans le journal d'Android.
+          emulator-options: -no-window -gpu guest -noaudio -no-boot-anim -camera-back none
           script: npm run mobile:test -- kevace-debug.apk
       - name: Captures et journal
         if: always()
