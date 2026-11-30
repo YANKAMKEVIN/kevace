@@ -1,0 +1,15 @@
+{
+  "appId": "dev.kevin.kevace",
+  "appName": "KEVACE",
+  "webDir": "dist",
+  "backgroundColor": "#2a1d17",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#2a1d17",
+    "allowMixedContent": false,
+    "captureInput": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable", "hidden": true }
+  }
+}

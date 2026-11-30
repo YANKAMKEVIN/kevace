@@ -16,6 +16,12 @@ export class Audio {
   umpire = true;
   muted = false;
 
+  /** Coupe le son quand l'appli passe derrière (true), le rend au retour (false). */
+  suspend(on: boolean): void {
+    if (!this.ctx) return;
+    void (on ? this.ctx.suspend() : this.ctx.resume()).catch(() => {});
+  }
+
   /** Doit être appelé après un geste de l'utilisateur. */
   unlock(): void {
     if (this.ctx) {

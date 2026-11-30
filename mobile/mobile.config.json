@@ -1,0 +1,8 @@
+{
+  "$comment": "Kit mobile : source de l'icône = l'illustration de l'écran titre (src/assets/art/titre.webp), recadrée sur la joueuse devant le soleil. appId et nom : capacitor.config.json.",
+  "icon": {
+    "background": "src/assets/art/titre.webp",
+    "backgroundCrop": { "left": 820, "top": 0, "width": 780, "height": 780 },
+    "color": "#2a1d17"
+  }
+}
