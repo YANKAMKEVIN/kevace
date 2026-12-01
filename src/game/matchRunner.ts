@@ -19,6 +19,8 @@ import { artImage } from '../ui/art';
 import { esc, onAct } from '../ui/dom';
 import { SPECIAL_INFO } from '../data/players';
 import { CORAL, CREAM, SUN } from '../render/theme';
+import { guideStep, isFirstGesture } from '../match/guide';
+import { GuideOverlay } from '../ui/guide';
 
 export type DrillKind = 'cibles' | 'service' | 'endurance';
 
@@ -29,6 +31,8 @@ export interface MatchResult {
   stats: [PlayerStats, PlayerStats];
   longestRally: number;
   abandoned: boolean;
+  /** Noms courts des deux joueurs (côté 0, côté 1). */
+  names: [string, string];
   /** Résultat d'un défi d'entraînement. */
   drillScore?: number;
 }
@@ -39,6 +43,10 @@ export interface MatchSetup {
   drill?: DrillKind;
   onEnd: (r: MatchResult) => void;
   onQuit: () => void;
+  /** Premier match : main fantôme jusqu'à la première frappe du joueur. */
+  guide?: boolean;
+  /** Appelé une fois, à la première frappe guidée. */
+  onGuided?: () => void;
 }
 
 export function scoreString(eng: MatchEngine, side: Side): string {
@@ -64,6 +72,7 @@ export class MatchRunner {
   private auto = false;
   private autoSpeed = 1;
   private unmountTouch: (() => void) | null = null;
+  private guide: GuideOverlay | null = null;
   private onVis = (): void => {
     if (document.hidden) this.pause(true);
   };
@@ -98,6 +107,7 @@ export class MatchRunner {
     if (touch && setup.humans[0]) this.unmountTouch = mountTouch(this.root, input, settings.leftHanded);
     this.root.classList.toggle('has-touch', !!this.unmountTouch);
     this.buildPause();
+    if (setup.guide) this.guide = new GuideOverlay(this.root, !!this.unmountTouch);
     onAct(this.root, (act) => this.onAction(act));
     this.resize();
     window.addEventListener('resize', this.onResize);
@@ -181,7 +191,27 @@ export class MatchRunner {
     const portrait = h > w;
     const q = this.settings.quality === 'auto' ? (w * h > 1600 * 1000 || touch ? 'basse' : 'haute') : this.settings.quality;
     this.renderer.resize({ w, h, top: portrait ? 78 + h * 0.08 : Math.max(56, h * 0.2), bottom: touch ? (portrait ? 190 : 20) : 8 }, q === 'basse' && touch ? 'basse' : q === 'basse' ? 'basse' : 'haute');
+    this.guide?.place();
   }
+
+  /** Main fantôme : l'étape du moment (cachée pendant l'entrée, la pause et le jeu automatique). */
+  private updateGuide(): void {
+    if (!this.guide) return;
+    const eng = this.engine;
+    const hide = this.paused || this.auto || this.ended || this.renderer.director.introActive;
+    this.guide.update(hide ? null : guideStep({ phase: eng.phase, server: eng.score.server, hitter: eng.ball.hitter }, false, !!this.unmountTouch));
+  }
+
+  /** Le joueur a frappé : la main s'efface et ne reviendra plus. */
+  private guided(): void {
+    if (!this.guide) return;
+    this.guide.remove();
+    this.guide = null;
+    this.setup.onGuided?.();
+  }
+
+  /** La main fantôme est-elle à l'écran ? (parcours automatisés) */
+  get guiding(): boolean { return !!this.guide && this.root.classList.contains('guiding'); }
 
   start(): void {
     this.last = performance.now();
@@ -275,6 +305,7 @@ export class MatchRunner {
     } else if (eng.over) this.end();
     this.renderer.draw(eng, this.paused ? 0 : dt);
     this.hud.update(eng, dt);
+    this.updateGuide();
     if (this.unmountTouch) {
       const me = eng.players[0];
       setSpecialReady(this.root, me.meter >= 100, me.armed);
@@ -285,6 +316,7 @@ export class MatchRunner {
     const eng = this.engine;
     const fx = this.renderer.fx;
     const b = eng.ball;
+    if (this.guide && !this.auto && isFirstGesture(e)) this.guided();
     switch (e.t) {
       case 'hit': {
         const special = e.kind === 'special';
@@ -404,6 +436,7 @@ export class MatchRunner {
       stats: [eng.players[0].st, eng.players[1].st],
       longestRally: eng.longestRally,
       abandoned,
+      names: [eng.players[0].def.short, eng.players[1].def.short],
       drillScore: this.setup.drill ? this.drillScore : undefined,
     };
   }

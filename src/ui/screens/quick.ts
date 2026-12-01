@@ -6,7 +6,7 @@ import { portraitUrl } from '../portrait';
 import { PLAYERS, STYLE_LABELS, playerById } from '../../data/players';
 import { SURFACES, VENUES } from '../../data/venues';
 
-const LEVELS: [number, string][] = [
+export const LEVELS: [number, string][] = [
   [0.6, 'Tranquille'],
   [0.8, 'Costaud'],
   [0.95, 'Redoutable'],

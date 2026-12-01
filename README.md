@@ -12,6 +12,15 @@ Tennis arcade original, jouable au clavier, à la manette ou au doigt sur télé
 - **Match rapide**, **deux joueurs** sur le même clavier, **défis d'entraînement** (cibles, service, endurance) avec médailles.
 - Options : longueur des matchs, point décisif, aide au déplacement, frappe automatique, arbitre vocal, gaucher, qualité graphique, vitesse.
 
+## Premier lancement et bilan (grille « top 10 mobile », version 1.3.0)
+
+- **Accueil à un seul gros bouton**, sous le pouce (centré à 75 % de la hauteur, au moins 240 × 52 px) : « Jouer » pour un nouveau joueur, « Reprendre la carrière » quand une carrière est en cours, sinon « Carrière ». Les autres modes passent en boutons discrets dessous (`src/game/accueil.ts`).
+- **Un seul toucher avant de jouer** : « Jouer » lance tout de suite un premier match, où l'on sert en premier.
+- **Premier geste guidé** : une main fantôme tapote le bouton Frappe (la touche J au clavier), le bouton est éclairé et le reste assombri. On frappe à travers la main. Elle disparaît à la première frappe et ne revient plus (`seenTutorial` dans le profil). Le guide est un module pur (`src/match/guide.ts`), l'affichage est dans `src/ui/guide.ts`.
+- **Bilan** (`src/game/praise.ts`, `src/ui/screens/result.ts`) : 8 titres de victoire qui varient, une phrase qui nomme la performance (ou la cause de la défaite et la règle pour y remédier), puis la suite (tour suivant, XP du niveau suivant, médaille suivante) en dernier. Les éléments arrivent en file toutes les 300 ms (aucun délai en mouvement réduit). « Revanche » en un toucher ; les statistiques détaillées sont repliées.
+- **Lisibilité** : textes à 4,5:1 au moins (brun sur crème), cibles d'au moins 44 px partout, aucune information portée par la seule couleur (étoiles pleines ou creuses, coches sur les interrupteurs, le vainqueur et le joueur choisi, bord plein ou pointillé du coup signature).
+- Vérifié par `e2e/grille.mjs` (lancé par `npm run e2e`) et par `tests/guide.test.ts`, `tests/praise.test.ts`, `tests/palette.test.ts` (contrastes et simulation de daltonisme, ΔE ≥ 10).
+
 ## Le stade et la réalisation
 
 - **Un vrai stade** : tribunes latérales pleines, muret décoré, chaise d'arbitre sous son parasol, lumière de fin d'après-midi et ombre des gradins sur le court. Le décor remplit l'écran dans tous les formats.
@@ -71,7 +80,7 @@ open ios/App/App.xcodeproj
 - Rendu Canvas pseudo-3D : décor pré-rendu hors écran, particules en pool, 60 i/s sur téléphone.
 - Sauvegarde versionnée (enveloppe + somme de contrôle, copie de secours, migrations), 3 emplacements.
 - Tests : `npm test` (règles du score, physique, IA, carrière, sauvegarde, deux saisons complètes simulées).
-- Parcours complet joué par un bot dans Chromium : `npm run build && npm run e2e` (bureau, téléphone, paysage ; échoue à la moindre erreur console).
+- Parcours complet joué par un bot dans Chromium : `npm run build && npm run e2e` (bureau, téléphone, paysage ; échoue à la moindre erreur console), puis la grille « top 10 mobile » sur téléphone debout (`e2e/grille.mjs` : bouton principal, touchers avant de jouer, main fantôme, premier coup en moins de 10 s, bilan, contrastes, cibles). `BASE_URL` (ou `GRILLE_PORT`) pour viser un autre serveur.
 - CI GitHub Actions bloquante (types, lint, tests, build, e2e) puis déploiement GitHub Pages.
 
 ```bash

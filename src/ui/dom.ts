@@ -30,7 +30,7 @@ export function toast(text: string, ms = 2600): void {
 
 export function stars(n: number, max = 3): string {
   let s = '';
-  for (let i = 0; i < max; i++) s += `<span class="star ${i < n ? 'on' : ''}">★</span>`;
+  for (let i = 0; i < max; i++) s += `<span class="star ${i < n ? 'on' : ''}">${i < n ? '★' : '☆'}</span>`;
   return s;
 }
 

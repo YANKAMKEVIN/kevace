@@ -16,9 +16,12 @@ import { defForTour } from '../data/tourDef';
 import { titleScreen, optionsScreen, helpScreen } from '../ui/screens/title';
 import { slotsScreen, newCareerScreen } from '../ui/screens/career';
 import { hubScreen } from '../ui/screens/hub';
-import { bracketScreen, introScreen, resultScreen, type ResultView } from '../ui/screens/tournament';
+import { bracketScreen, introScreen } from '../ui/screens/tournament';
+import { resultScreen, type ResultView } from '../ui/screens/result';
 import { quickScreen, drillsScreen, DRILL_MEDALS } from '../ui/screens/quick';
 import { toast } from '../ui/dom';
+import { latestSlot } from './accueil';
+import { needsGuide } from '../match/guide';
 import { BOUTONS_RETOUR, type ActionRetour, type EtatRetour } from '../native/retour';
 
 export type ScreenName = 'title' | 'slots' | 'new-career' | 'hub' | 'bracket' | 'intro' | 'match' | 'result' | 'quick' | 'drills' | 'options' | 'help';
@@ -49,6 +52,11 @@ export class App {
   constructor(readonly root: HTMLElement) {
     this.settings = this.store.loadSettings(this.touch);
     this.profile = this.store.loadProfile();
+    // Une carrière déjà commencée prouve que le joueur sait frapper : pas de main fantôme.
+    if (!this.profile.seenTutorial && this.hasCareer()) {
+      this.profile.seenTutorial = true;
+      this.saveProfile();
+    }
     this.applySettings();
     const unlock = (): void => {
       this.audio.unlock();
@@ -84,6 +92,25 @@ export class App {
     if (this.playStart) this.save.playTime += Math.round((now - this.playStart) / 1000);
     this.playStart = now;
     if (!this.store.write(this.slot, this.save)) toast('Sauvegarde impossible : stockage plein');
+  }
+
+  /** Une carrière au moins est sauvegardée. */
+  hasCareer(): boolean {
+    return latestSlot(this.store.summaries()) !== null;
+  }
+
+  /** Accueil, « Reprendre la carrière » : rouvre la carrière jouée le plus récemment. */
+  resumeCareer(): void {
+    const slot = latestSlot(this.store.summaries());
+    if (slot !== null && this.loadSlot(slot)) {
+      this.hubTab = 'accueil';
+      this.go('hub');
+    } else this.go('slots');
+  }
+
+  /** Accueil, « Jouer » : premier match guidé, tout de suite (le joueur sert en premier). */
+  playFirst(): void {
+    this.playQuick({ ...this.lastQuick, duo: false }, true);
   }
 
   loadSlot(slot: number): boolean {
@@ -194,9 +221,10 @@ export class App {
     return { setsToWin: final ? 2 : 1, games: LENGTH_GAMES[this.settings.matchLength], decisivePoint: this.settings.decisivePoint };
   }
 
-  private launch(cfg: { p0: { def: PlayerDef; stats: Stats; skill: number; human: boolean }; p1: { def: PlayerDef; stats: Stats; skill: number; human: boolean }; venueId: string; format: MatchFormat; drill?: DrillKind }, onEnd: (r: MatchResult) => void, onQuit: () => void): void {
+  private launch(cfg: { p0: { def: PlayerDef; stats: Stats; skill: number; human: boolean }; p1: { def: PlayerDef; stats: Stats; skill: number; human: boolean }; venueId: string; format: MatchFormat; drill?: DrillKind; serveFirst?: boolean }, onEnd: (r: MatchResult) => void, onQuit: () => void): void {
     this.go('match');
     const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+    const humans: [boolean, boolean] = [cfg.p0.human, cfg.p1.human];
     this.runner = new MatchRunner(
       this.root,
       {
@@ -207,11 +235,16 @@ export class App {
           seed,
           specials: true,
           autoSwing: [cfg.p0.human && this.settings.autoSwing, cfg.p1.human && this.settings.autoSwing],
-          firstServer: cfg.drill ? 0 : seed % 2 === 0 ? 0 : 1,
+          firstServer: cfg.drill || cfg.serveFirst ? 0 : seed % 2 === 0 ? 0 : 1,
           drill: !!cfg.drill,
         },
-        humans: [cfg.p0.human, cfg.p1.human],
+        humans,
         drill: cfg.drill,
+        guide: needsGuide(this.profile.seenTutorial, humans, !!cfg.drill),
+        onGuided: () => {
+          this.profile.seenTutorial = true;
+          this.saveProfile();
+        },
         onEnd,
         onQuit,
       },
@@ -264,7 +297,7 @@ export class App {
     this.go('result', { kind: 'career', result: r, outcome: out } satisfies ResultView);
   }
 
-  playQuick(q: QuickSetup): void {
+  playQuick(q: QuickSetup, first = false): void {
     this.lastQuick = q;
     const a = playerById(q.p0);
     const b = playerById(q.p1);
@@ -274,14 +307,15 @@ export class App {
         p1: { def: b, stats: { ...b.stats }, skill: q.duo ? 1 : q.skill, human: q.duo },
         venueId: q.venueId,
         format: this.format(false),
+        serveFirst: first,
       },
       (r) => {
         this.profile.exhibitions++;
         if (r.winner === 0 && !r.abandoned) this.profile.exhibitionWins++;
         this.saveProfile();
-        this.go('result', { kind: 'quick', result: r } satisfies ResultView);
+        this.go('result', { kind: 'quick', result: r, first } satisfies ResultView);
       },
-      () => this.go('quick', q.duo),
+      () => this.go(first ? 'title' : 'quick', q.duo),
     );
   }
 
