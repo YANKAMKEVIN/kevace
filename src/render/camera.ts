@@ -23,6 +23,9 @@ export class Camera {
   private sinP = 0;
   vp: Viewport = { w: 1, h: 1, top: 0, bottom: 0 };
 
+  /** Position de l'œil le long du court (les décors ne doivent pas passer derrière). */
+  get eyeY(): number { return this.py; }
+
   fit(vp: Viewport): void {
     this.vp = vp;
     const portrait = vp.h > vp.w * 1.05;

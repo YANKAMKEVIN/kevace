@@ -7,11 +7,11 @@ import type { VenueDef } from '../data/venues';
 import type { Camera } from './camera';
 import { INK, mix, shade } from './theme';
 import { Rng } from '../core/rng';
+import { spectator } from './court';
 
 type Ctx = CanvasRenderingContext2D;
 const FAR = HALF_L + 6.5;
 const STAND_ROWS = 5;
-const CROWD_SHIRTS = ['#f4ead2', '#e4572e', '#f2b632', '#2a8c8c', '#ffffff', '#6a3d9a', '#f27ba6', '#3f8fd1', '#2e8b57'];
 
 /** Part haute de l'affiche utilisée comme décor (ciel + paysage). */
 const SKY_CROP = 0.5;
@@ -49,6 +49,17 @@ export function drawBackdrop(ctx: Ctx, cam: Camera, v: VenueDef, art: HTMLImageE
   void INK;
 }
 
+/** Bandes d'écran occupées par chaque rang des tribunes du fond (du plus bas au plus haut). */
+export function standBands(cam: Camera): { top: number; bottom: number }[] {
+  const out: { top: number; bottom: number }[] = [];
+  for (let r = 0; r < STAND_ROWS; r++) {
+    const a = cam.project(0, FAR + r, 1.1 + r * 0.7);
+    const b = cam.project(0, FAR + r + 1, 1.1 + (r + 1) * 0.7);
+    out.push({ top: b.y, bottom: a.y });
+  }
+  return out;
+}
+
 function drawStands(ctx: Ctx, cam: Camera, v: VenueDef): void {
   const pal = v.pal;
   const rows = STAND_ROWS;
@@ -61,6 +72,12 @@ function drawStands(ctx: Ctx, cam: Camera, v: VenueDef): void {
     // Gradin.
     ctx.fillStyle = shade(pal.crowd, r % 2 === 0 ? -0.05 : 0.05);
     ctx.fillRect(0, b.y, cam.vp.w, a.y - b.y + 1);
+    // Ombre du rang au-dessus : les gradins prennent du relief.
+    const rs = ctx.createLinearGradient(0, b.y, 0, a.y);
+    rs.addColorStop(0, 'rgba(20,10,6,0.28)');
+    rs.addColorStop(0.5, 'rgba(20,10,6,0)');
+    ctx.fillStyle = rs;
+    ctx.fillRect(0, b.y, cam.vp.w, a.y - b.y + 1);
     // Spectateurs.
     const s = cam.project(0, y0 + 0.5, z0).s;
     const n = Math.min(160, Math.floor(cam.vp.w / Math.max(3, s * 0.55)));
@@ -68,13 +85,7 @@ function drawStands(ctx: Ctx, cam: Camera, v: VenueDef): void {
       if (rng.chance(0.08)) continue;
       const x = (i + rng.range(-0.3, 0.3)) * (cam.vp.w / n);
       const yy = b.y + (a.y - b.y) * 0.35 + rng.range(-1, 1);
-      const rad = Math.max(1.2, s * 0.17);
-      ctx.fillStyle = rng.pick(CROWD_SHIRTS);
-      ctx.fillRect(x - rad, yy, rad * 2, rad * 2.2);
-      ctx.fillStyle = rng.pick(['#f0c9a6', '#c98b5e', '#8d5a3a', '#5b3a25', '#eac2a0']);
-      ctx.beginPath();
-      ctx.arc(x, yy - rad * 0.4, rad * 0.75, 0, Math.PI * 2);
-      ctx.fill();
+      spectator(ctx, x, yy, Math.max(1.2, s * 0.19), rng);
     }
   }
 }

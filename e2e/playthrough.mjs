@@ -51,6 +51,19 @@ const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` });
 async function playMatch(page, label, { keyboard = true, pause = false } = {}) {
   await waitScreen(page, 'match');
   await page.waitForSelector('[data-testid=hud]');
+  if (label === 'tour1') {
+    // Entrée sur le court : carte du court et bandes de cinéma, le jeu attend ; un appui la passe.
+    await page.waitForSelector('[data-testid=intro]');
+    if (!(await page.evaluate(() => window.__kevace.app.runner.inIntro))) fail('pas d’entrée sur le court');
+    if (!(await page.evaluate(() => document.querySelector('.match-screen').classList.contains('intro')))) fail('bandes de cinéma absentes');
+    await page.waitForTimeout(700);
+    const t0 = await page.evaluate(() => window.__kevace.match());
+    await shot(page, '03_entree');
+    await page.keyboard.press('KeyJ');
+    await page.waitForFunction(() => !window.__kevace.app.runner.inIntro && !document.querySelector('.match-screen').classList.contains('intro'), null, { timeout: 3000 });
+    const t1 = await page.evaluate(() => window.__kevace.match());
+    if (JSON.stringify(t0) !== JSON.stringify(t1)) fail('le match a avancé pendant l’entrée');
+  }
   if (keyboard) {
     // Service : lancer puis frappe.
     await page.waitForTimeout(600);
@@ -255,6 +268,16 @@ async function phone(browser) {
   await page.evaluate(() => window.__kevace.setAuto(true, 1));
   await page.waitForTimeout(2000);
   await shot(page, '25_mobile_paysage');
+  // Le stade remplit l'écran jusque dans les coins (plus de triangles noirs en paysage).
+  const corners = await page.evaluate(() => {
+    const c = document.querySelector('canvas.court');
+    const g = c.getContext('2d');
+    return [[3, c.height * 0.35], [c.width - 4, c.height * 0.35], [3, c.height - 4], [c.width - 4, c.height - 4]].map(([x, y]) => {
+      const d = g.getImageData(Math.round(x), Math.round(y), 1, 1).data;
+      return d[0] + d[1] + d[2];
+    });
+  });
+  if (corners.some((v) => v < 90)) fail(`coin noir en paysage : ${corners.join(', ')}`);
   await ctx.close();
 }
 
