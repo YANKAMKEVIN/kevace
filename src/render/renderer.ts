@@ -7,7 +7,8 @@ import type { MatchEngine } from '../match/engine';
 import type { VenueDef } from '../data/venues';
 import { Camera, type Viewport } from './camera';
 import { drawGround } from './court';
-import { drawBackdrop } from './backdrop';
+import { drawBackdrop, standBands } from './backdrop';
+import { Director, crowdLift } from './director';
 import { drawPlayer, drawShadow } from './sprites';
 import { Fx } from './fx';
 import { BALL, BALL_DARK, INK, SPECIAL_COLORS } from './theme';
@@ -17,6 +18,8 @@ type Ctx = CanvasRenderingContext2D;
 export class Renderer {
   readonly cam = new Camera();
   readonly fx = new Fx();
+  readonly director = new Director();
+  private bands: { top: number; bottom: number }[] = [];
   private ctx: Ctx;
   private bg: HTMLCanvasElement;
   private dpr = 1;
@@ -67,6 +70,7 @@ export class Renderer {
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     drawBackdrop(g, this.cam, this.venue, this.art);
     drawGround(g, this.cam, this.venue);
+    this.bands = standBands(this.cam);
   }
 
   draw(eng: MatchEngine, dt: number): void {
@@ -80,9 +84,14 @@ export class Renderer {
     if (this.fx.shake > 0) {
       ox = (Math.random() - 0.5) * this.fx.shake * 10;
       oy = (Math.random() - 0.5) * this.fx.shake * 10;
-      ctx.translate(ox, oy);
     }
+    // Cadre de la réalisation : zoom et glissement appliqués à toute l'image.
+    const view = this.director.view(cam.vp.w, cam.vp.h);
+    ctx.translate(cam.vp.w / 2 + view.ox + ox, cam.vp.h / 2 + view.oy + oy);
+    ctx.scale(view.zoom, view.zoom);
+    ctx.translate(-cam.vp.w / 2, -cam.vp.h / 2);
     ctx.drawImage(this.bg, 0, 0, cam.vp.w, cam.vp.h);
+    this.drawCheer(ctx);
     this.fx.drawMarks(ctx, cam);
     if (this.target) this.drawTarget(ctx);
     const b = eng.ball;
@@ -108,6 +117,8 @@ export class Renderer {
     if (b.live) drawShadow(ctx, cam, b.x, b.y, 0.06 + Math.min(0.08, b.z * 0.01), Math.max(0.08, 0.35 - b.z * 0.04));
     for (const it of items) it.draw();
     this.fx.draw(ctx, cam);
+    // Voiles plein écran : hors du cadre de la réalisation.
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     if (this.fx.flash > 0) {
       ctx.fillStyle = `rgba(255,243,200,${this.fx.flash * 0.35})`;
       ctx.fillRect(-20, -20, cam.vp.w + 40, cam.vp.h + 40);
@@ -119,6 +130,38 @@ export class Renderer {
       v.addColorStop(1, 'rgba(42,29,23,0.28)');
       ctx.fillStyle = v;
       ctx.fillRect(0, 0, cam.vp.w, cam.vp.h);
+    }
+  }
+
+  /** Le public se lève : chaque bloc de tribune saute en ola, et des flashs crépitent sur les grands points. */
+  private drawCheer(ctx: Ctx): void {
+    const cheer = this.director.cheer;
+    if (cheer < 0.03) return;
+    const { w, h } = this.cam.vp;
+    const cols = this.quality === 'basse' ? 14 : 28;
+    const cw = w / cols;
+    this.bands.forEach((band, r) => {
+      const bh = band.bottom - band.top;
+      if (band.top < 0 || band.bottom > h || bh < 2) return;
+      for (let i = 0; i < cols; i++) {
+        const lift = crowdLift(cheer, i, r, this.time) * bh * 0.34;
+        if (lift < 0.5) continue;
+        ctx.drawImage(this.bg, i * cw * this.dpr, band.top * this.dpr, cw * this.dpr, bh * this.dpr, i * cw, band.top - lift, cw, bh);
+      }
+    });
+    if (cheer > 0.6 && this.bands.length) {
+      const top = this.bands[this.bands.length - 1]!.top;
+      const bottom = this.bands[0]!.bottom;
+      ctx.fillStyle = '#ffffff';
+      for (let k = 0; k < 3; k++) {
+        const x = Math.random() * w;
+        const y = top + Math.random() * (bottom - top);
+        const r = 1.5 + Math.random() * 3;
+        ctx.globalAlpha = 0.9;
+        ctx.fillRect(x - r, y - 0.6, r * 2, 1.2);
+        ctx.fillRect(x - 0.6, y - r, 1.2, r * 2);
+      }
+      ctx.globalAlpha = 1;
     }
   }
 

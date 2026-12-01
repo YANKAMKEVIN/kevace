@@ -12,6 +12,13 @@ Tennis arcade original, jouable au clavier, à la manette ou au doigt sur télé
 - **Match rapide**, **deux joueurs** sur le même clavier, **défis d'entraînement** (cibles, service, endurance) avec médailles.
 - Options : longueur des matchs, point décisif, aide au déplacement, frappe automatique, arbitre vocal, gaucher, qualité graphique, vitesse.
 
+## Le stade et la réalisation
+
+- **Un vrai stade** : tribunes latérales pleines, muret décoré, chaise d'arbitre sous son parasol, lumière de fin d'après-midi et ombre des gradins sur le court. Le décor remplit l'écran dans tous les formats.
+- **Entrée sur le court** : bandes de cinéma, nom du court, et la caméra descend du décor peint jusqu'au jeu (2,6 s, un appui la passe ; le match attend).
+- **Réalisation télé** (`src/render/director.ts`) : le cadre suit l'échange, se resserre sur les balles de set et de match, donne un coup de zoom sur les coups gagnants, et passe au ralenti sur le point qui conclut un set ou le match.
+- **Public vivant** : il se lève en ola à chaque point, et les flashs crépitent sur les grands points.
+
 ## Commandes
 
 | | Clavier (solo) | Tactile | Manette |

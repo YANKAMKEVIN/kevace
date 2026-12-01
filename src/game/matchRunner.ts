@@ -6,7 +6,8 @@ import { MatchEngine, type MatchConfig } from '../match/engine';
 import { aiIntent, assistMove, newBrain, type Brain } from '../match/ai';
 import { DT, HALF_L, HALF_W, SERVICE_Y } from '../match/constants';
 import { IDLE, REASON_LABEL, type Intent, type MatchEvent } from '../match/types';
-import { other, type Side } from '../match/scoring';
+import { other, pressureLabel, type Side } from '../match/scoring';
+import { SURFACES } from '../data/venues';
 import type { PlayerStats } from '../match/player';
 import { Renderer } from '../render/renderer';
 import { Hud, spoken } from '../ui/hud';
@@ -102,7 +103,33 @@ export class MatchRunner {
     window.addEventListener('resize', this.onResize);
     document.addEventListener('visibilitychange', this.onVis);
     if (setup.drill) this.initDrill();
+    else this.buildIntro();
   }
+
+  /** Entrée sur le court : bandes de cinéma, nom du court, caméra qui descend du décor. Un appui la passe. */
+  private buildIntro(): void {
+    const v = this.engine.venue;
+    const card = document.createElement('div');
+    card.className = 'intro-card';
+    card.dataset.testid = 'intro';
+    card.innerHTML = `<small>${esc(SURFACES[v.surface].name)}</small><b>${esc(v.name)}</b><em>${esc(this.engine.players[1].def.short)} – ${esc(this.engine.players[0].def.short)}</em>`;
+    this.root.appendChild(card);
+    this.root.classList.add('intro');
+    this.renderer.director.startIntro();
+    this.audio.crowd(0.7);
+    const skip = (): void => this.renderer.director.skipIntro();
+    this.root.addEventListener('pointerdown', skip, { once: true });
+    window.addEventListener('keydown', skip, { once: true });
+    this.endIntro = (): void => {
+      this.root.classList.remove('intro');
+      window.removeEventListener('keydown', skip);
+      this.endIntro = null;
+      setTimeout(() => card.remove(), 500);
+    };
+  }
+  private endIntro: (() => void) | null = null;
+  /** L'entrée sur le court est-elle encore à l'écran ? */
+  get inIntro(): boolean { return this.renderer.director.introActive; }
 
   private buildPause(): void {
     const m = document.createElement('div');
@@ -173,6 +200,7 @@ export class MatchRunner {
     window.removeEventListener('resize', this.onResize);
     document.removeEventListener('visibilitychange', this.onVis);
     this.unmountTouch?.();
+    this.endIntro?.();
     this.root.remove();
     this.input.duo = false;
   }
@@ -193,8 +221,26 @@ export class MatchRunner {
 
   private frame(dt: number): void {
     const eng = this.engine;
+    const dir = this.renderer.director;
+    dir.calm = this.auto;
+    if (this.auto && dir.introActive) dir.skipIntro();
+    if (!dir.introActive && this.endIntro) this.endIntro();
     if (!this.paused) {
-      const speed = (this.auto ? this.autoSpeed : 1) * this.settings.gameSpeed;
+      const b = eng.ball;
+      const pr = eng.score.winner === -1 && !this.setup.drill ? pressureLabel(eng.score) : null;
+      const ballN = b.live ? (this.renderer.projectPoint(b.x, b.y, b.z).x / Math.max(1, window.innerWidth)) * 2 - 1 : 0;
+      dir.update(dt, ballN, !!pr && /set|match/.test(pr));
+      if (this.ended) dir.cheer = Math.max(dir.cheer, 0.8);
+    }
+    if (dir.introActive) {
+      // Pendant l'entrée, le jeu attend : les appuis ne servent qu'à la passer.
+      this.input.endFrame();
+      this.renderer.draw(eng, this.paused ? 0 : dt);
+      this.hud.update(eng, dt);
+      return;
+    }
+    if (!this.paused) {
+      const speed = (this.auto ? this.autoSpeed : dir.timeScale) * this.settings.gameSpeed;
       this.acc += dt * speed;
       const humanIts: [Intent | null, Intent | null] = [null, null];
       for (const s of [0, 1] as Side[]) if (this.setup.humans[s] && !this.auto) humanIts[s] = this.humanIntent(s);
@@ -291,6 +337,7 @@ export class MatchRunner {
         const big = e.reason === 'gagnant' || e.reason === 'ace';
         this.audio.crowd(big ? 0.8 : 0.4);
         if (!big && eng.rally > 6) this.audio.ooh();
+        this.direct(big || eng.rally > 8 ? 'fort' : 'normal', e.winner);
         const label = REASON_LABEL[e.reason];
         if (this.setup.drill) break;
         this.hud.show(label, `Point ${w.def.short}${human && !this.setup.humans[other(e.winner)] ? ' ✦' : ''}`, 1300);
@@ -310,6 +357,7 @@ export class MatchRunner {
         break;
       }
       case 'set':
+        this.direct('decisif', e.winner);
         break;
       case 'match': {
         const w = eng.players[e.winner];
@@ -317,8 +365,20 @@ export class MatchRunner {
         this.audio.say(`Jeu, set et match, ${w.def.short}`);
         this.audio.jingle(this.setup.humans[e.winner] || !this.setup.humans.includes(true));
         fx.confetti(0, e.winner === 0 ? -HALF_L / 2 : HALF_L / 2);
+        this.direct('decisif', e.winner);
         break;
       }
+    }
+  }
+
+  /** La réalisation met le point en valeur : public debout, coup de zoom sur le vainqueur, ralenti s'il est décisif. */
+  private direct(weight: 'normal' | 'fort' | 'decisif', winner: Side): void {
+    const p = this.engine.players[winner];
+    const q = this.renderer.projectPoint(p.x, p.y, 1);
+    this.renderer.director.point(weight, q.x / Math.max(1, window.innerWidth), q.y / Math.max(1, window.innerHeight));
+    if (weight === 'decisif' && !this.auto) {
+      this.audio.slowmo();
+      if (this.settings.vibration && navigator.vibrate) navigator.vibrate([30, 60, 30]);
     }
   }
 

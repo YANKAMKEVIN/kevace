@@ -118,6 +118,12 @@ export class Audio {
     for (let i = 0; i < 5; i++) this.burst(0.5 + intensity * 1.2, 1400 + Math.random() * 1600, 0.4, 0.06 + intensity * 0.14, i * 0.05);
   }
 
+  /** Souffle grave du ralenti sur un point décisif. */
+  slowmo(): void {
+    this.tone(180, 0.9, 'sine', 0.16, this.sfxBus, 0, 0.45);
+    this.burst(0.9, 500, 0.5, 0.08, 0, 'lowpass');
+  }
+
   ooh(): void {
     this.tone(260, 0.6, 'sine', 0.08, this.sfxBus, 0, 0.8);
     this.tone(330, 0.6, 'sine', 0.06, this.sfxBus, 0.02, 0.8);
