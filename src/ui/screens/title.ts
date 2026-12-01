@@ -10,6 +10,7 @@ import { PLAYERS } from '../../data/players';
 import { VENUES } from '../../data/venues';
 import { LENGTH_LABEL, type MatchLength, type Settings } from '../../save/save';
 import { SPECIAL_INFO } from '../../data/players';
+import { titleMenu, type TitleAct, type TitleEntry } from '../../game/accueil';
 
 /** Match IA contre IA en fond d'écran, arrêté dès que le canevas quitte la page. */
 function attract(canvas: HTMLCanvasElement): void {
@@ -54,31 +55,44 @@ function attract(canvas: HTMLCanvasElement): void {
 export function titleScreen(app: App): HTMLElement {
   const root = el('div', 'screen title-screen');
   const art = artUrl('titre');
+  const menu = titleMenu(app.hasCareer(), app.profile.seenTutorial);
+  const btn = (e: TitleEntry, cls: string): string => `<button class="btn ${cls}" data-act="${e.act}" data-testid="${e.testid}">${esc(e.label)}</button>`;
   root.innerHTML = `
     <canvas class="attract" aria-hidden="true"></canvas>
     <div class="title-veil" ${art ? `style="background-image:linear-gradient(180deg,rgba(42,29,23,.15),rgba(42,29,23,.65)),url('${art}')"` : ''}></div>
     <div class="title-inner">
       <div class="logo"><span class="sun"></span><h1>Kev<em>Ace</em></h1><p>Circuit Soleil</p></div>
-      <nav class="menu">
-        <button class="btn primary big" data-act="career" data-testid="career">Carrière</button>
-        <button class="btn" data-act="quick" data-testid="quick">Match rapide</button>
-        <button class="btn" data-act="duo" data-testid="duo">Deux joueurs</button>
-        <button class="btn" data-act="drills" data-testid="drills">Défis d’entraînement</button>
-        <div class="row2">
-          <button class="btn ghost" data-act="help" data-testid="help">Comment jouer</button>
-          <button class="btn ghost" data-act="options" data-testid="options">Options</button>
-        </div>
-      </nav>
-      <footer>Tennis arcade · 8 joueurs · 7 courts · ${app.touch ? 'Commandes tactiles' : 'Clavier, manette ou tactile'}</footer>
+      <div class="title-cta">${btn(menu.primary, 'primary big play')}</div>
+      <nav class="menu" aria-label="Autres modes">${menu.secondary.map((e) => btn(e, 'glass')).join('')}</nav>
     </div>`;
   onAct(root, (act) => {
     app.audio.click();
-    if (act === 'career') app.go('slots');
-    else if (act === 'quick') app.go('quick', false);
-    else if (act === 'duo') app.go('quick', true);
-    else if (act === 'drills') app.go('drills');
-    else if (act === 'help') app.go('help');
-    else if (act === 'options') app.go('options', 'title');
+    switch (act as TitleAct) {
+      case 'first':
+        app.playFirst();
+        break;
+      case 'resume':
+        app.resumeCareer();
+        break;
+      case 'career':
+        app.go('slots');
+        break;
+      case 'quick':
+        app.go('quick', false);
+        break;
+      case 'duo':
+        app.go('quick', true);
+        break;
+      case 'drills':
+        app.go('drills');
+        break;
+      case 'help':
+        app.go('help');
+        break;
+      case 'options':
+        app.go('options', 'title');
+        break;
+    }
   });
   requestAnimationFrame(() => attract(root.querySelector('canvas')!));
   return root;
