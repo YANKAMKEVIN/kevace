@@ -8,7 +8,7 @@ export interface AchievementDef {
 }
 
 export const ACHIEVEMENTS: readonly AchievementDef[] = [
-  { id: 'premier', name: 'Premier point', desc: 'Gagner votre premier match sur le circuit.', test: (c) => c.totals.wins >= 1 },
+  { id: 'premier', name: 'Premier point', desc: 'Gagner ton premier match sur le circuit.', test: (c) => c.totals.wins >= 1 },
   { id: 'dix', name: 'Habitué', desc: 'Gagner 10 matchs.', test: (c) => c.totals.wins >= 10 },
   { id: 'cinquante', name: 'Pilier du circuit', desc: 'Gagner 50 matchs.', test: (c) => c.totals.wins >= 50 },
   { id: 'titre', name: 'Premier trophée', desc: 'Remporter un tournoi.', test: (c) => c.totals.titles >= 1 },

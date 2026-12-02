@@ -360,7 +360,7 @@ export class MatchRunner {
       case 'special-ready':
         if (this.setup.humans[e.by]) {
           this.audio.ready();
-          this.hud.show('☀ Coup signature prêt', this.unmountTouch ? 'Touchez ☀ puis frappez' : 'Espace puis frappez', 1200);
+          this.hud.show('☀ Coup signature prêt', this.unmountTouch ? 'Touche ☀ puis frappe' : 'Espace puis frappe', 1200);
         }
         break;
       case 'point': {

@@ -73,7 +73,7 @@ export function hubScreen(app: App): HTMLElement {
     const action = running
       ? `<button class="btn primary big" data-act="bracket" data-testid="play-event">Reprendre le tournoi</button>`
       : entry === 'refus'
-        ? `<p class="warn">Réservée aux 8 meilleurs mondiaux : vous êtes n°${myRank(c)}.</p><button class="btn primary big" data-act="skip" data-testid="skip-event">Suivre la Couronne depuis les tribunes</button>`
+        ? `<p class="warn">Réservée aux 8 meilleurs mondiaux : tu es n°${myRank(c)}.</p><button class="btn primary big" data-act="skip" data-testid="skip-event">Suivre la Couronne depuis les tribunes</button>`
         : `<button class="btn primary big" data-act="enter" data-testid="play-event">${entry === 'qualif' ? 'Jouer les qualifications' : 'Entrer dans le tableau'}</button>
            <button class="btn ghost" data-act="skip" data-testid="skip-event">Faire l’impasse</button>`;
     return `
@@ -93,7 +93,7 @@ export function hubScreen(app: App): HTMLElement {
     return `<table class="rank"><thead><tr><th>#</th><th>Joueur</th><th>Style</th><th>Points</th></tr></thead><tbody>
       ${rows
         .map((r, i) => {
-          if (r.id === YOU) return `<tr class="you"><td>${i + 1}</td><td>${esc(me.name)} (vous)</td><td>${esc(STYLE_LABELS[me.style])}</td><td>${r.points}</td></tr>`;
+          if (r.id === YOU) return `<tr class="you"><td>${i + 1}</td><td>${esc(me.name)} (toi)</td><td>${esc(STYLE_LABELS[me.style])}</td><td>${r.points}</td></tr>`;
           const tp = c.tour.find((p) => p.id === r.id)!;
           return `<tr><td>${i + 1}</td><td><span class="swatch" style="background:${defForTour(tp).colors.shirt}"></span>${esc(tp.name)}</td><td>${esc(STYLE_LABELS[tp.style])}</td><td>${r.points}</td></tr>`;
         })
@@ -111,7 +111,7 @@ export function hubScreen(app: App): HTMLElement {
     const need = xpForLevel(c.level);
     return `<div class="player-tab">
       <div class="lvl"><b>Niveau ${c.level}</b>${c.level < MAX_LEVEL ? `<span class="xpbar"><i style="width:${(c.xp / need) * 100}%"></i></span><small>${c.xp} / ${need} XP</small>` : '<small>Niveau maximum</small>'}</div>
-      <p>${c.statPoints > 0 ? `<b>${c.statPoints} point${c.statPoints > 1 ? 's' : ''} à répartir.</b> Chaque niveau rapporte 2 points.` : 'Gagnez des matchs pour monter de niveau et améliorer vos statistiques.'}</p>
+      <p>${c.statPoints > 0 ? `<b>${c.statPoints} point${c.statPoints > 1 ? 's' : ''} à répartir.</b> Chaque niveau rapporte 2 points.` : 'Gagne des matchs pour monter de niveau et améliorer tes statistiques.'}</p>
       <div class="alloc">${STAT_KEYS.map((k) => {
         const can = c.statPoints > 0 && c.alloc[k] < allocCap(c, k);
         return `<div class="st"><span>${STAT_LABELS[k]}</span><b><i style="width:${(Math.min(11, eff[k]) / 11) * 100}%"></i></b><em>${eff[k]}</em><button class="btn small" data-act="alloc" data-k="${k}" data-testid="alloc-${k}" ${can ? '' : 'disabled'}>+</button></div>`;
@@ -124,7 +124,7 @@ export function hubScreen(app: App): HTMLElement {
   };
   const shop = (): string => {
     const slots: GearSlot[] = ['raquette', 'cordage', 'chaussures', 'poignet'];
-    return `<p>Les gains des tournois servent à s’équiper. Chaque pièce améliore vos statistiques tant qu’elle est portée.</p>
+    return `<p>Les gains des tournois servent à s’équiper. Chaque pièce améliore tes statistiques tant qu’elle est portée.</p>
       ${slots
         .map(
           (sl) => `<h3>${SLOT_LABEL[sl]}</h3><div class="gear-row">${GEAR.filter((g) => g.slot === sl)

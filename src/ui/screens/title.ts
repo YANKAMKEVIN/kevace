@@ -126,8 +126,8 @@ export function optionsScreen(app: App, back: ScreenName): HTMLElement {
           ${[0.8, 1, 1.2].map((v) => `<button class="${s.gameSpeed === v ? 'on' : ''}" data-act="speed" data-val="${v}">${v === 0.8 ? 'Détente' : v === 1 ? 'Normale' : 'Turbo'}</button>`).join('')}
         </div></div>
         <h3>Assistance</h3>
-        ${toggle('assistMove', 'Placement automatique', s.assistMove, 'Votre joueur court vers la balle quand vous ne touchez pas au joystick')}
-        ${toggle('autoSwing', 'Frappe automatique', s.autoSwing, 'Frappe tout seul si vous n’appuyez sur rien (débutants)')}
+        ${toggle('assistMove', 'Placement automatique', s.assistMove, 'Ton joueur court vers la balle quand tu ne touches pas au joystick')}
+        ${toggle('autoSwing', 'Frappe automatique', s.autoSwing, 'Frappe tout seul si tu n’appuies sur rien (débutants)')}
         <h3>Affichage et appareil</h3>
         ${toggle('leftHanded', 'Mode gaucher (tactile)', s.leftHanded, 'Boutons à gauche, joystick à droite')}
         ${toggle('vibration', 'Vibrations', s.vibration)}
@@ -175,20 +175,20 @@ export function helpScreen(app: App): HTMLElement {
     <header class="bar"><button class="btn ghost small" data-act="back">← Retour</button><h2>Comment jouer</h2></header>
     <div class="panel prose">
       <h3>Le principe</h3>
-      <p>Appuyez sur un bouton de frappe <b>avant</b> que la balle n’arrive : votre joueur prépare son coup et frappe tout seul quand la balle passe à portée. Plus vous préparez tôt (et plus vous êtes bien placé), plus la frappe est puissante et précise. Un « Parfait ! » remplit la jauge Soleil.</p>
+      <p>Appuie sur un bouton de frappe <b>avant</b> que la balle n’arrive : ton joueur prépare son coup et frappe tout seul quand la balle passe à portée. Plus tu prépares tôt (et mieux tu es placé), plus la frappe est puissante et précise. Un « Parfait ! » remplit la jauge Soleil.</p>
       <h3>Les coups</h3>
       <ul>
         <li><b>Frappe</b> (J ou F, bouton A) : coup lifté, rapide et sûr.</li>
         <li><b>Slice</b> (K ou G, bouton X) : balle coupée, basse et lente. Avec la direction <i>arrière</i>, c’est un <b>amorti</b>.</li>
         <li><b>Lob</b> (L ou H, bouton Y) : par-dessus l’adversaire monté au filet.</li>
         <li><b>Visée</b> : la direction tenue au moment de l’impact choisit le côté ; avant = long, arrière = court.</li>
-        <li><b>Plongeon</b> : si la balle passe juste hors de portée pendant que vous préparez, votre joueur plonge.</li>
+        <li><b>Plongeon</b> : si la balle passe juste hors de portée pendant que tu prépares, ton joueur plonge.</li>
         <li><b>Smash</b> : automatique sur une balle haute près du filet.</li>
       </ul>
       <h3>Le service</h3>
-      <p>Un appui lance la balle, un second la frappe. Frappez au sommet du lancer pour servir fort. Frappe = service à plat, Slice = service slicé qui s’échappe, Lob = service lifté très sûr (idéal en deuxième balle).</p>
+      <p>Un appui lance la balle, un second la frappe. Frappe au sommet du lancer pour servir fort. Frappe = service à plat, Slice = service slicé qui s’échappe, Lob = service lifté très sûr (idéal en deuxième balle).</p>
       <h3>La jauge Soleil ☀</h3>
-      <p>Pleine, elle permet d’armer le coup signature de votre joueur (Espace, bouton RB, ou ☀ sur l’écran) avant de frapper :</p>
+      <p>Pleine, elle permet d’armer le coup signature de ton joueur (Espace, bouton RB, ou ☀ sur l’écran) avant de frapper :</p>
       <ul>${PLAYERS.map((p) => `<li><b>${esc(p.short)}</b> · ${esc(SPECIAL_INFO[p.special].name)} : ${esc(SPECIAL_INFO[p.special].desc)}</li>`).join('')}</ul>
       <h3>Deux joueurs sur un clavier</h3>
       <p>Joueur 1 (bas) : ZQSD/WASD, F G H, coup signature T. Joueur 2 (haut) : flèches, J K L, coup signature I. Chaque manette pilote un joueur.</p>
