@@ -33,17 +33,17 @@ describe('bilan : titres de victoire', () => {
 describe('bilan : la phrase nomme la performance', () => {
   it('victoire : sans jeu perdu, aces, coups gagnants, frappes parfaites, long échange', () => {
     expect(performanceLine(sum({ score: '3-0' }))).toBe('Pas un seul jeu laissé à Inès.');
-    expect(performanceLine(sum({}, { aces: 4 }))).toBe('4 aces : votre service a fait la loi.');
-    expect(performanceLine(sum({}, { winners: 5 }))).toBe('5 coups gagnants : vous avez dicté l’échange.');
+    expect(performanceLine(sum({}, { aces: 4 }))).toBe('4 aces : ton service a fait la loi.');
+    expect(performanceLine(sum({}, { winners: 5 }))).toBe('5 coups gagnants : tu as dicté l’échange.');
     expect(performanceLine(sum({}, { perfects: 6 }))).toContain('6 frappes parfaites');
     expect(performanceLine(sum({ longestRally: 14 }))).toContain('14 frappes');
     expect(performanceLine(sum())).toBe('14 points gagnés contre 9 face à Inès.');
   });
   it('défaite : la cause principale et la règle pour y remédier', () => {
     const lost = { won: false, score: '1-3' };
-    expect(performanceLine(sum(lost, { errors: 7 }, { winners: 2 }))).toBe('7 fautes directes : préparez la frappe plus tôt, la balle part plus droit.');
-    expect(performanceLine(sum(lost, { doubleFaults: 3, errors: 4 }))).toContain('servez lifté (Lob)');
-    expect(performanceLine(sum(lost, { errors: 1 }, { winners: 5, aces: 2 }))).toBe('7 coups gagnants pour Inès : restez au centre et préparez tôt pour les rattraper.');
+    expect(performanceLine(sum(lost, { errors: 7 }, { winners: 2 }))).toBe('7 fautes directes : prépare la frappe plus tôt, la balle part plus droit.');
+    expect(performanceLine(sum(lost, { doubleFaults: 3, errors: 4 }))).toContain('sers lifté (Lob)');
+    expect(performanceLine(sum(lost, { errors: 1 }, { winners: 5, aces: 2 }))).toBe('7 coups gagnants pour Inès : reste au centre et prépare tôt pour les rattraper.');
     expect(performanceLine(sum(lost))).toContain('Inès a fait la différence');
     expect(performanceLine(sum(lost, { doubleFaults: 1, errors: 1 }, { winners: 1 }))).toContain('faute directe');
   });

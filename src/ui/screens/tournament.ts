@@ -82,18 +82,18 @@ function tipFor(d: PlayerDef): string {
     case 'service-volee':
       return 'Conseil : elle monte au filet après son service. Un lob bien placé la renvoie au fond.';
     case 'defense':
-      return 'Conseil : il renvoie tout. Variez avec des amortis (Slice + arrière) pour le faire courir vers l’avant.';
+      return 'Conseil : il renvoie tout. Varie avec des amortis (Slice + arrière) pour le faire courir vers l’avant.';
     case 'canonnier':
-      return 'Conseil : reculez au retour de service, et faites-le courir : il est lent.';
+      return 'Conseil : recule au retour de service, et fais-le courir : il est lent.';
     case 'puissance':
       return 'Conseil : les balles slicées basses gênent les grands frappeurs.';
     case 'toucher':
-      return 'Conseil : restez près de la ligne pour récupérer ses amortis.';
+      return 'Conseil : reste près de la ligne pour récupérer ses amortis.';
     case 'lifteur':
-      return 'Conseil : ses balles rebondissent haut. Prenez-les tôt en avançant.';
+      return 'Conseil : ses balles rebondissent haut. Prends-les tôt en avançant.';
     case 'magicien':
-      return 'Conseil : ses lobs filent vers la ligne. Ne montez pas trop au filet.';
+      return 'Conseil : ses lobs filent vers la ligne. Ne monte pas trop au filet.';
     default:
-      return 'Conseil : préparez vos frappes tôt pour une puissance maximale.';
+      return 'Conseil : prépare tes frappes tôt pour une puissance maximale.';
   }
 }

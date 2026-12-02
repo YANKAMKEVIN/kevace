@@ -26,9 +26,9 @@ export interface GuideView {
 }
 
 const TEXT: Record<GuideKind, { touch: string; keys: string }> = {
-  lancer: { touch: 'Touchez Frappe : vous lancez la balle', keys: 'Appuyez sur J : vous lancez la balle' },
-  servir: { touch: 'Encore Frappe, en haut du lancer : servez !', keys: 'Encore J, en haut du lancer : servez !' },
-  preparer: { touch: 'Touchez Frappe avant que la balle arrive : vous frappez tout seul', keys: 'Appuyez sur J avant que la balle arrive : vous frappez tout seul' },
+  lancer: { touch: 'Touche Frappe : tu lances la balle', keys: 'Appuie sur J : tu lances la balle' },
+  servir: { touch: 'Encore Frappe, en haut du lancer : sers !', keys: 'Encore J, en haut du lancer : sers !' },
+  preparer: { touch: 'Touche Frappe avant que la balle arrive : tu frappes tout seul', keys: 'Appuie sur J avant que la balle arrive : tu frappes tout seul' },
 };
 
 /** Ce que la main désigne maintenant, ou null (guidage fini, ou rien à faire ce moment-ci). */

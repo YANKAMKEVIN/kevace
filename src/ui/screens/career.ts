@@ -19,7 +19,7 @@ export function slotsScreen(app: App): HTMLElement {
     const sums = app.store.summaries();
     root.innerHTML = `
       <header class="bar"><button class="btn ghost small" data-act="back">← Retour</button><h2>Carrière</h2></header>
-      <p class="lead">Partez du bas du classement mondial et grimpez jusqu’à la Couronne Solaire. Trois carrières peuvent coexister.</p>
+      <p class="lead">Pars du bas du classement mondial et grimpe jusqu’à la Couronne Solaire. Trois carrières peuvent coexister.</p>
       <div class="slots">
         ${sums
           .map((s, i) => {
@@ -61,7 +61,7 @@ export function slotsScreen(app: App): HTMLElement {
       const txt = app.store.exportSlot(slot);
       if (txt && navigator.clipboard) void navigator.clipboard.writeText(txt).then(() => toast('Sauvegarde copiée dans le presse-papiers'));
     } else if (act === 'import') {
-      const txt = prompt('Collez le texte de sauvegarde exporté :');
+      const txt = prompt('Colle le texte de sauvegarde exporté :');
       if (!txt) return;
       const r = app.store.importSlot(slot, txt);
       toast(r.ok ? 'Sauvegarde importée' : `Import impossible : ${r.error}`);
@@ -78,7 +78,7 @@ export function newCareerScreen(app: App, slot: number): HTMLElement {
   const render = (): void => {
     const p = playerById(pick);
     root.innerHTML = `
-      <header class="bar"><button class="btn ghost small" data-act="back">← Retour</button><h2>Choisissez votre joueur</h2></header>
+      <header class="bar"><button class="btn ghost small" data-act="back">← Retour</button><h2>Choisis ton joueur</h2></header>
       <div class="roster">
         ${PLAYERS.map((q) => `<button class="card-p ${q.id === pick ? 'on' : ''}" data-act="pick" data-id="${q.id}" data-testid="pick-${q.id}" style="--c:${q.colors.shirt}">
           <img src="${portraitUrl(q, 160)}" alt=""><b>${esc(q.short)}</b><small>${esc(STYLE_LABELS[q.style])}</small></button>`).join('')}

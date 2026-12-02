@@ -11,7 +11,7 @@ describe('premier geste guidé', () => {
   it('désigne Frappe pour lancer, puis pour servir, et s’arrête à la première frappe', () => {
     const eng = aiMatch('kev', 'ines', { firstServer: 0 });
     const view = () => ({ phase: eng.phase, server: eng.score.server, hitter: eng.ball.hitter });
-    expect(guideStep(view(), false, true)).toMatchObject({ kind: 'lancer', target: 'lift', text: 'Touchez Frappe : vous lancez la balle' });
+    expect(guideStep(view(), false, true)).toMatchObject({ kind: 'lancer', target: 'lift', text: 'Touche Frappe : tu lances la balle' });
     for (let i = 0; i < 50; i++) eng.step([IDLE, IDLE]);
     eng.step([press, IDLE]);
     expect(eng.phase).toBe('toss');
@@ -29,7 +29,7 @@ describe('premier geste guidé', () => {
   it('au retour de service, la main dit de préparer la frappe avant l’arrivée de la balle', () => {
     expect(guideStep({ phase: 'serve', server: 1, hitter: -1 }, false, true)?.kind).toBe('preparer');
     expect(guideStep({ phase: 'toss', server: 1, hitter: -1 }, false, true)?.kind).toBe('preparer');
-    expect(guideStep({ phase: 'rally', server: 1, hitter: 1 }, false, false)?.text).toContain('Appuyez sur J');
+    expect(guideStep({ phase: 'rally', server: 1, hitter: 1 }, false, false)?.text).toContain('Appuie sur J');
     expect(guideStep({ phase: 'dead', server: 0, hitter: 1 }, false, true)).toBeNull();
   });
   it('ne revient jamais une fois le premier geste fait', () => {

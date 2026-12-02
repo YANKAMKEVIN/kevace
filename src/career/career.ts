@@ -294,8 +294,8 @@ function finishEvent(c: CareerState): void {
   const champName = displayName(c, champion);
   c.news.unshift(
     myReach === 'titre'
-      ? `🏆 Vous remportez le ${ev.name} ! (+${myPts} pts)`
-      : `${ev.name} : victoire de ${champName}. Vous : ${myReach === 'qualif' ? 'éliminé en qualifications' : labelReach(myReach)} (+${myPts} pts).`,
+      ? `🏆 Tu remportes le ${ev.name} ! (+${myPts} pts)`
+      : `${ev.name} : victoire de ${champName}. Toi : ${myReach === 'qualif' ? 'éliminé en qualifications' : labelReach(myReach)} (+${myPts} pts).`,
   );
   c.news = c.news.slice(0, 30);
 }
@@ -356,10 +356,10 @@ export function skipEvent(c: CareerState): void {
       depth++;
     }
     tourById(c, round[0]!)!.points += pts[3];
-    c.news.unshift(`${ev.name} : ${displayName(c, round[0]!)} est sacré sans vous. Visez le top 8 la saison prochaine !`);
+    c.news.unshift(`${ev.name} : ${displayName(c, round[0]!)} est sacré sans toi. Vise le top 8 la saison prochaine !`);
   } else {
     simulateOthers(c, ev, new Set([YOU]), r);
-    c.news.unshift(`Vous faites l’impasse sur le ${ev.name}.`);
+    c.news.unshift(`Tu fais l’impasse sur le ${ev.name}.`);
   }
   c.results.push({ season: c.season, eventId: ev.id, reached: 'absent', points: 0, coins: 0 });
   c.run = null;
@@ -397,7 +397,7 @@ function endSeason(c: CareerState): void {
     p.rating = clamp(p.rating + r.range(-0.03, 0.035), 0.55, 1.08);
   }
   c.points = Math.round(c.points * 0.45);
-  c.news.unshift(`Saison ${c.season} terminée : vous finissez n°${myRank(c)} mondial. La saison ${c.season + 1} commence !`);
+  c.news.unshift(`Saison ${c.season} terminée : tu finis n°${myRank(c)} mondial. La saison ${c.season + 1} commence !`);
   c.season++;
   c.week = 0;
 }

@@ -11,7 +11,7 @@ export const GEAR: readonly GearDef[] = [
   { id: 'cor-3', slot: 'cordage', name: 'Cordage Comète', price: 950, bonus: { spin: 2, power: 1 }, desc: 'Lift dévastateur.' },
   { id: 'cha-1', slot: 'chaussures', name: 'Semelles Vives', price: 140, bonus: { speed: 1 }, desc: 'Premiers pas plus rapides.' },
   { id: 'cha-2', slot: 'chaussures', name: 'Baskets Sirocco', price: 420, bonus: { speed: 1, control: 1 }, desc: 'Appuis stables en glissade.' },
-  { id: 'cha-3', slot: 'chaussures', name: 'Ailes de Mercure', price: 1000, bonus: { speed: 2 }, desc: 'On ne vous voit plus courir.' },
+  { id: 'cha-3', slot: 'chaussures', name: 'Ailes de Mercure', price: 1000, bonus: { speed: 2 }, desc: 'On ne te voit plus courir.' },
   { id: 'poi-1', slot: 'poignet', name: 'Poignet Corail', price: 130, bonus: { serve: 1 }, desc: 'Lancer de balle plus régulier.' },
   { id: 'poi-2', slot: 'poignet', name: 'Poignet Ambre', price: 380, bonus: { serve: 1, touch: 1 }, desc: 'Toucher de soie au filet.' },
   { id: 'poi-3', slot: 'poignet', name: 'Poignet Solaire', price: 900, bonus: { serve: 2, power: 1 }, desc: 'Service de canonnier.' },

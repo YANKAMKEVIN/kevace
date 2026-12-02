@@ -23,7 +23,7 @@ export function quickScreen(app: App, duo: boolean): HTMLElement {
   const render = (): void => {
     root.innerHTML = `
       <header class="bar"><button class="btn ghost small" data-act="back">← Retour</button><h2>${duo ? 'Deux joueurs' : 'Match rapide'}</h2></header>
-      ${picker('p0', duo ? 'Joueur 1 (en bas)' : 'Votre joueur')}
+      ${picker('p0', duo ? 'Joueur 1 (en bas)' : 'Ton joueur')}
       ${picker('p1', duo ? 'Joueur 2 (en haut)' : 'Adversaire')}
       <h3>Court</h3>
       <div class="venues">${VENUES.map((v) => `<button class="venue ${q.venueId === v.id ? 'on' : ''}" data-act="venue" data-id="${v.id}" data-testid="venue-${v.id}" style="background:linear-gradient(180deg,${v.pal.skyTop},${v.pal.skyLow} 50%,${v.pal.court} 51%)"><b>${esc(v.name)}</b><small>${esc(SURFACES[v.surface].name)}</small></button>`).join('')}</div>
@@ -49,9 +49,9 @@ export function quickScreen(app: App, duo: boolean): HTMLElement {
 }
 
 export const DRILL_INFO: Record<DrillKind, { name: string; desc: string }> = {
-  cibles: { name: 'Tir sur cibles', desc: '12 balles : faites rebondir vos frappes dans la cible dorée. Elle bouge à chaque réussite.' },
-  service: { name: 'Coin du carré', desc: '10 services : visez la cible dans le coin du carré, au T ou sur le côté.' },
-  endurance: { name: 'Mur de Taro', desc: '90 secondes face au meilleur contreur : enchaînez le plus de retours possible.' },
+  cibles: { name: 'Tir sur cibles', desc: '12 balles : fais rebondir tes frappes dans la cible dorée. Elle bouge à chaque réussite.' },
+  service: { name: 'Coin du carré', desc: '10 services : vise la cible dans le coin du carré, au T ou sur le côté.' },
+  endurance: { name: 'Mur de Taro', desc: '90 secondes face au meilleur contreur : enchaîne le plus de retours possible.' },
 };
 /** Seuils bronze / argent / or. */
 export const DRILL_MEDALS: Record<DrillKind, [number, number, number]> = {

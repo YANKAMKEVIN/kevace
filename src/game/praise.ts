@@ -55,18 +55,18 @@ export function performanceLine(m: MatchSummary): string {
   if (m.abandoned) return 'Match abandonné : il compte comme une défaite.';
   if (m.won) {
     if (shutout(m.score)) return `Pas un seul jeu laissé à ${m.opponent}.`;
-    if (me.aces >= 3) return `${pl(me.aces, 'ace', 'aces')} : votre service a fait la loi.`;
-    if (me.winners >= 4) return `${pl(me.winners, 'coup gagnant', 'coups gagnants')} : vous avez dicté l’échange.`;
+    if (me.aces >= 3) return `${pl(me.aces, 'ace', 'aces')} : ton service a fait la loi.`;
+    if (me.winners >= 4) return `${pl(me.winners, 'coup gagnant', 'coups gagnants')} : tu as dicté l’échange.`;
     if (me.perfects >= 5) return `${pl(me.perfects, 'frappe parfaite', 'frappes parfaites')} : un toucher de balle en or.`;
-    if (m.longestRally >= 12) return `Des échanges jusqu’à ${m.longestRally} frappes, et le dernier mot pour vous.`;
+    if (m.longestRally >= 12) return `Des échanges jusqu’à ${m.longestRally} frappes, et le dernier mot pour toi.`;
     return `${pl(me.points, 'point gagné', 'points gagnés')} contre ${them.points} face à ${m.opponent}.`;
   }
   const theirShots = them.winners + them.aces;
   // La cause la plus lourde (une double faute coûte un point sans jouer : elle compte double).
   const causes: [number, string][] = [
-    [me.doubleFaults >= 2 ? me.doubleFaults * 2 : 0, `${pl(me.doubleFaults, 'double faute', 'doubles fautes')} : en deuxième balle, servez lifté (Lob), c’est le service le plus sûr.`],
-    [me.errors, `${pl(me.errors, 'faute directe', 'fautes directes')} : préparez la frappe plus tôt, la balle part plus droit.`],
-    [theirShots, `${pl(theirShots, 'coup gagnant', 'coups gagnants')} pour ${m.opponent} : restez au centre et préparez tôt pour les rattraper.`],
+    [me.doubleFaults >= 2 ? me.doubleFaults * 2 : 0, `${pl(me.doubleFaults, 'double faute', 'doubles fautes')} : en deuxième balle, sers lifté (Lob), c’est le service le plus sûr.`],
+    [me.errors, `${pl(me.errors, 'faute directe', 'fautes directes')} : prépare la frappe plus tôt, la balle part plus droit.`],
+    [theirShots, `${pl(theirShots, 'coup gagnant', 'coups gagnants')} pour ${m.opponent} : reste au centre et prépare tôt pour les rattraper.`],
   ];
   const worst = causes.reduce((a, b) => (b[0] > a[0] ? b : a));
   return worst[0] > 0 ? worst[1] : `${m.opponent} a fait la différence sur les points importants.`;
@@ -82,7 +82,7 @@ const MEDALS = ['de bronze', 'd’argent', 'd’or'] as const;
 
 export function nextReward(n: NextContext): string {
   if (n.kind === 'drill') {
-    if (n.medal >= 3) return `Médaille d’or : votre record à battre est de ${n.score}.`;
+    if (n.medal >= 3) return `Médaille d’or : ton record à battre est de ${n.score}.`;
     const need = n.thresholds[n.medal]! - n.score;
     return `Encore ${need} pour la médaille ${MEDALS[n.medal]}.`;
   }
@@ -90,7 +90,7 @@ export function nextReward(n: NextContext): string {
     if (n.duo) return 'Revanche en un toucher : les côtés restent les mêmes.';
     if (n.firstMatch) return 'Prochaine étape : la Carrière, 32 joueurs et 9 tournois par saison.';
     if (!n.won) return 'Revanche en un toucher : même court, même adversaire.';
-    return n.nextLevel ? `Prochain défi : un adversaire de niveau « ${n.nextLevel} ».` : 'Niveau Légende battu : la Couronne Solaire vous attend en Carrière.';
+    return n.nextLevel ? `Prochain défi : un adversaire de niveau « ${n.nextLevel} ».` : 'Niveau Légende battu : la Couronne Solaire t’attend en Carrière.';
   }
   const lvl = n.nextLevel === null ? 'Niveau maximum atteint.' : `Encore ${n.xpToNext} XP pour le niveau ${n.nextLevel}.`;
   if (n.title) return `Titre en poche ! ${lvl}`;
