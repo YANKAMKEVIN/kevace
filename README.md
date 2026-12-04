@@ -12,13 +12,25 @@ Tennis arcade original, jouable au clavier, à la manette ou au doigt sur télé
 - **Match rapide**, **deux joueurs** sur le même clavier, **défis d'entraînement** (cibles, service, endurance) avec médailles.
 - Options : longueur des matchs, point décisif, aide au déplacement, frappe automatique, arbitre vocal, gaucher, qualité graphique, vitesse.
 
-## Premier lancement et bilan (grille « top 10 mobile », version 1.3.0)
+## Identité : l'affiche du tournoi et son tableau de score (version 1.4.0)
 
-- **Accueil à un seul gros bouton**, sous le pouce (centré à 75 % de la hauteur, au moins 240 × 52 px) : « Jouer » pour un nouveau joueur, « Reprendre la carrière » quand une carrière est en cours, sinon « Carrière ». Les autres modes passent en boutons discrets dessous (`src/game/accueil.ts`).
-- **Un seul toucher avant de jouer** : « Jouer » lance tout de suite un premier match, où l'on sert en premier.
+L'interface est fabriquée avec ce dont le jeu parle : une **affiche de tournoi de tennis des années 30**, et le **tableau de score à volets** du court.
+
+- **Matière** : le papier crème de l'affiche lithographiée (grain, encres en aplats, ombres décalées comme un repérage imparfait) et le bois peint en vert du tableau. Les lignes du court font la grille : couloirs sur les bords, ligne de fond sous les en-têtes, carrés de service pour les chiffres. Tout est en CSS (`src/ui/identite/affiche.css`), sans image ajoutée.
+- **Lettrage** : Limelight pour les titres et les chiffres (`src/assets/fonts/`, licence OFL à côté ; latin et latin étendu, woff2).
+- **Bouton** : le volet, une plaque pendue à deux pitons, qui bascule sur son bord haut quand on l'enfonce (`volet.ts`, `volet.css`). Choix, onglets et interrupteurs sont des plaques sur leur réglette.
+- **Verbe** : on ne « joue » pas, on **sert** (« Servir », « Resservir »).
+- **Mouvement** : au repos, le tableau de l'accueil joue un jeu tout seul, une plaque bascule toutes les 2,2 s (`mouvement.ts`). En mouvement réduit, il reste figé sur « 40 – 30 ».
+- **En match** : le HUD est le tableau de score (`tableau.ts`, `tableau.css`) : noms au pochoir, une plaque par chiffre, et seules les plaques qui changent basculent. Les jauges Soleil sont deux ardoises du même bois, la consigne du premier match une annonce de l'arbitre.
+- Palette : terre battue `#C8553D`, crème `#F6EFE0`, vert gazon `#2E6B4F`, bleu `#2A6F97`. Tenu par `tests/identite.test.ts` et par `e2e/grille.mjs`.
+
+## Premier lancement et bilan (grille « top 10 mobile »)
+
+- **Accueil à un seul grand volet**, sous le pouce (centré à 75 % de la hauteur, au moins 240 × 52 px) : « Servir » pour un nouveau joueur, « Reprendre la carrière » quand une carrière est en cours, sinon « Carrière ». Les autres modes passent en petits volets dessous (`src/game/accueil.ts`).
+- **Un seul toucher avant de jouer** : « Servir » lance tout de suite un premier match, où l'on sert en premier.
 - **Premier geste guidé** : une main fantôme tapote le bouton Frappe (la touche J au clavier), le bouton est éclairé et le reste assombri. On frappe à travers la main. Elle disparaît à la première frappe et ne revient plus (`seenTutorial` dans le profil). Le guide est un module pur (`src/match/guide.ts`), l'affichage est dans `src/ui/guide.ts`.
 - **Bilan** (`src/game/praise.ts`, `src/ui/screens/result.ts`) : 8 titres de victoire qui varient, une phrase qui nomme la performance (ou la cause de la défaite et la règle pour y remédier), puis la suite (tour suivant, XP du niveau suivant, médaille suivante) en dernier. Les éléments arrivent en file toutes les 300 ms (aucun délai en mouvement réduit). « Revanche » en un toucher ; les statistiques détaillées sont repliées.
-- **Lisibilité** : textes à 4,5:1 au moins (brun sur crème), cibles d'au moins 44 px partout, aucune information portée par la seule couleur (étoiles pleines ou creuses, coches sur les interrupteurs, le vainqueur et le joueur choisi, bord plein ou pointillé du coup signature).
+- **Lisibilité** : textes à 4,5:1 au moins (brun sur crème), cibles d'au moins 44 px partout (48 px pour les volets), aucune information portée par la seule couleur (étoiles pleines ou creuses, coches sur les interrupteurs, le vainqueur et le joueur choisi, bord plein ou pointillé du coup signature).
 - Vérifié par `e2e/grille.mjs` (lancé par `npm run e2e`) et par `tests/guide.test.ts`, `tests/praise.test.ts`, `tests/palette.test.ts` (contrastes et simulation de daltonisme, ΔE ≥ 10).
 
 ## Le stade et la réalisation

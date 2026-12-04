@@ -1,4 +1,4 @@
-/** Écran titre (avec match de démonstration en fond), options et aide. */
+/** Écran titre (l'affiche du tournoi et son tableau de score), options et aide. */
 import type { App, ScreenName } from '../../game/app';
 import { el, esc, onAct } from '../dom';
 import { artUrl } from '../art';
@@ -10,9 +10,12 @@ import { PLAYERS } from '../../data/players';
 import { VENUES } from '../../data/venues';
 import { LENGTH_LABEL, type MatchLength, type Settings } from '../../save/save';
 import { SPECIAL_INFO } from '../../data/players';
-import { titleMenu, type TitleAct, type TitleEntry } from '../../game/accueil';
+import { titleMenu, type TitleAct } from '../../game/accueil';
+import { CALENDAR } from '../../career/calendar';
+import { affiche, tableauMenu } from '../identite/affiche';
+import { lancerEchange } from '../identite/mouvement';
 
-/** Match IA contre IA en fond d'écran, arrêté dès que le canevas quitte la page. */
+/** Match IA contre IA dans le cadre de l'affiche (repli sans illustration), arrêté dès que le canevas quitte la page. */
 function attract(canvas: HTMLCanvasElement): void {
   const r = Math.floor(Math.random() * 1e6);
   const a = PLAYERS[r % PLAYERS.length]!;
@@ -56,14 +59,9 @@ export function titleScreen(app: App): HTMLElement {
   const root = el('div', 'screen title-screen');
   const art = artUrl('titre');
   const menu = titleMenu(app.hasCareer(), app.profile.seenTutorial);
-  const btn = (e: TitleEntry, cls: string): string => `<button class="btn ${cls}" data-act="${e.act}" data-testid="${e.testid}">${esc(e.label)}</button>`;
-  root.innerHTML = `
-    <canvas class="attract" aria-hidden="true"></canvas>
-    <div class="title-veil" ${art ? `style="background-image:linear-gradient(180deg,rgba(42,29,23,.15),rgba(42,29,23,.65)),url('${art}')"` : ''}></div>
-    <div class="title-inner">
-      <div class="logo"><span class="sun"></span><h1>Kev<em>Ace</em></h1><p>Circuit Soleil</p></div>
-      <div class="title-cta">${btn(menu.primary, 'primary big play')}</div>
-      <nav class="menu" aria-label="Autres modes">${menu.secondary.map((e) => btn(e, 'glass')).join('')}</nav>
+  root.innerHTML = `<div class="title-inner">
+      ${affiche({ art, joueurs: PLAYERS.length, courts: VENUES.length, tournois: CALENDAR.length })}
+      ${tableauMenu(menu)}
     </div>`;
   onAct(root, (act) => {
     app.audio.click();
@@ -94,7 +92,11 @@ export function titleScreen(app: App): HTMLElement {
         break;
     }
   });
-  requestAnimationFrame(() => attract(root.querySelector('canvas')!));
+  requestAnimationFrame(() => {
+    const canvas = root.querySelector('canvas');
+    if (canvas) attract(canvas);
+    lancerEchange(root.querySelector<HTMLElement>('.echange')!);
+  });
   return root;
 }
 

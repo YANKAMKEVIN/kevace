@@ -1,9 +1,11 @@
-import '@fontsource/fraunces/600.css';
 import '@fontsource/fraunces/900.css';
-import '@fontsource/fraunces/900-italic.css';
 import '@fontsource/dm-sans/400.css';
 import '@fontsource/dm-sans/700.css';
 import './ui/styles.css';
+import './ui/identite/lettrage.css';
+import './ui/identite/affiche.css';
+import './ui/identite/volet.css';
+import './ui/identite/tableau.css';
 import { App } from './game/app';
 import { initNatif } from './native/natif';
 

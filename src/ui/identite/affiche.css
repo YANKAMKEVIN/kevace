@@ -1,0 +1,98 @@
+/* Matière : le papier crème de l'affiche lithographiée (grain, encres en aplats, ombres décalées comme
+   un repérage imparfait), et le bois peint en vert du tableau de score (--bois : les joints des planches). */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .11 0 0 0 0 .09 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --bois: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 1px, rgba(255, 255, 255, 0.035) 1px 2px, transparent 2px 58px), linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 30%, rgba(0, 0, 0, 0.1));
+}
+
+/* --- Accueil : l'affiche du tournoi, puis le tableau de score qui porte le menu ------------------- */
+.title-screen { position: fixed; inset: 0; overflow: hidden; background-color: var(--paper); background-image: var(--grain); color: var(--ink); }
+.title-inner { position: relative; height: 100%; }
+/* Les lignes du court font la grille : deux couloirs sur les bords de l'affiche… */
+.affiche { position: absolute; top: calc(12px + var(--safe-t)); bottom: calc(25% + 108px); left: max(14px, var(--safe-l), 50% - 480px); right: max(14px, var(--safe-r), 50% - 480px); display: flex; flex-direction: column; padding: 0 12px; border-inline: 2px solid var(--terra); }
+.affiche::before { content: ''; position: absolute; top: 0; bottom: 0; left: 6px; right: 6px; border-inline: 2px solid var(--terra); pointer-events: none; }
+/* … la ligne de fond sous l'en-tête… */
+.affiche-tete { display: flex; justify-content: space-between; gap: 1rem; margin: 0 -12px; padding: 0 14px 5px; border-bottom: 3px solid var(--terra); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink2); white-space: nowrap; }
+.affiche-image { position: relative; flex: 1; min-height: 0; margin-top: 10px; background-color: var(--terra); background-size: cover; background-position: 80% 50%; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--deep); overflow: hidden; }
+.affiche-image .attract { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* … le filet sous l'image (la bande du titre)… */
+.logo { margin: 14px -12px 0; padding: 0 14px; text-align: left; }
+.logo h1 { margin: 0; font-size: clamp(3.4rem, min(19vw, 11vh), 6.4rem); line-height: 0.92; letter-spacing: 0; color: var(--teal); text-shadow: 3px 3px 0 rgba(200, 85, 61, 0.85); }
+.logo h1 em { font-style: normal; color: var(--terra-ink); text-shadow: 3px 3px 0 rgba(42, 111, 151, 0.75); }
+.logo p { margin: 6px 0 0; padding-top: 6px; border-top: 2px solid var(--terra); font-family: var(--body); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.42em; text-transform: uppercase; color: var(--ink); }
+/* … et les carrés de service, séparés par la ligne médiane, pour les chiffres du tournoi. */
+.affiche-carres { display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; margin: 8px -12px 0; padding: 0; border-block: 2px solid var(--terra); }
+.affiche-carres li { display: flex; align-items: baseline; justify-content: center; gap: 0.4em; padding: 6px 4px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink2); }
+.affiche-carres li + li { border-left: 2px solid var(--terra); }
+.affiche-carres b { font-family: var(--display); font-weight: 400; font-size: 1.5rem; letter-spacing: 0; color: var(--deep); }
+
+/* Le tableau de score : une planche de bois peint, posée au pied de l'affiche. */
+.tableau-menu, .planche { background-color: var(--teal); background-image: var(--bois); color: var(--cream); }
+.tableau-menu { position: absolute; left: 0; right: 0; top: calc(75% - 96px); bottom: 0; border-top: 3px solid var(--ink); box-shadow: inset 0 5px 0 rgba(255, 255, 255, 0.12); }
+.tableau-tete { position: absolute; top: 12px; left: max(16px, var(--safe-l), 50% - 11rem); right: max(16px, var(--safe-r), 50% - 11rem); margin: 0; display: flex; align-items: center; justify-content: space-between; font-family: var(--display); font-size: 1.05rem; letter-spacing: 0.06em; color: var(--cream); }
+.echange { display: inline-flex; gap: 4px; font-size: 1.15rem; }
+.echange .plaque { min-width: 2.3em; }
+.tableau-pied { position: absolute; left: 0; right: 0; bottom: calc(10px + var(--safe-b)); margin: 0; text-align: center; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--cream); }
+/* Un seul grand volet, centré à 75 % de la hauteur (sous le pouce) ; les autres, plus petits, dessous. */
+.title-cta { position: absolute; left: 50%; top: 75%; transform: translate(-50%, -50%); width: min(22rem, calc(100% - 2rem)); }
+.title-cta .btn.play { width: 100%; min-height: 60px; font-size: 1.85rem; letter-spacing: 0.04em; background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent calc(50% - 0.5px), rgba(42, 29, 23, 0.4) calc(50% - 0.5px), rgba(42, 29, 23, 0.4) calc(50% + 0.5px), transparent calc(50% + 0.5px)); box-shadow: 0 4px 0 rgba(20, 30, 24, 0.6); }
+.title-cta .btn.play.long { font-size: 1.25rem; }
+.menu { position: absolute; left: 50%; top: calc(75% + 40px); transform: translateX(-50%); display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(22rem, calc(100% - 2rem)); }
+.menu .btn { min-height: clamp(48px, 6.4vh, 58px); }
+@media (max-height: 700px) { .affiche-carres, .tableau-pied { display: none; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 640px) {
+  .menu { grid-template-columns: repeat(6, 1fr); width: min(48rem, calc(100% - 2rem)); }
+  .affiche-image { background-position: 50% 30%; }
+}
+/* Téléphone couché : l'affiche à gauche, le tableau de score debout à droite. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .affiche { top: calc(10px + var(--safe-t)); bottom: calc(10px + var(--safe-b)); right: auto; left: max(14px, var(--safe-l)); width: calc(52% - 14px - max(14px, var(--safe-l))); }
+  .affiche-image { margin-top: 8px; background-position: 70% 40%; }
+  .logo { margin-top: 8px; display: flex; align-items: baseline; gap: 0.8rem; }
+  .logo h1 { font-size: clamp(2.4rem, 13vh, 3.4rem); }
+  .logo p { flex: 1; border-top: 0; border-bottom: 2px solid var(--terra); padding: 0 0 4px; margin: 0; font-size: 0.7rem; letter-spacing: 0.3em; white-space: nowrap; }
+  .tableau-menu { top: 0; left: 52%; border-top: 0; border-left: 3px solid var(--ink); box-shadow: inset 5px 0 0 rgba(255, 255, 255, 0.12); }
+  .tableau-tete { top: calc(14px + var(--safe-t)); left: 18px; right: max(18px, var(--safe-r)); }
+  .tableau-pied { display: block; }
+  .title-cta { left: 76%; top: 40%; width: min(21rem, calc(48% - 36px)); }
+  .title-cta .btn.play { min-height: 56px; }
+  .menu { left: 76%; top: calc(40% + 38px); grid-template-columns: repeat(3, 1fr); width: min(21rem, calc(48% - 36px)); }
+  .menu .btn { min-height: 48px; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 720px) {
+  .affiche-tete { font-size: 0.6rem; letter-spacing: 0.06em; }
+  .logo h1 { font-size: clamp(2rem, 11vh, 2.6rem); }
+  .logo p { font-size: 0.6rem; letter-spacing: 0.14em; }
+}
+
+/* --- Écrans de menu : la même feuille d'affiche, bordée par les couloirs du court ----------------- */
+.screen.paper { min-height: 100vh; display: flow-root; max-width: 1100px; margin: 0 auto; padding: 0 max(clamp(1.1rem, 3vw, 2rem), var(--safe-l)) calc(2rem + var(--safe-b)); padding-right: max(clamp(1.1rem, 3vw, 2rem), var(--safe-r)); background-color: var(--paper); background-image: linear-gradient(90deg, transparent 4px, var(--terra) 4px 6px, transparent 6px 10px, var(--terra) 10px 12px, transparent 12px calc(100% - 12px), var(--terra) calc(100% - 12px) calc(100% - 10px), transparent calc(100% - 10px) calc(100% - 6px), var(--terra) calc(100% - 6px) calc(100% - 4px), transparent calc(100% - 4px)), var(--grain); }
+body:has(.screen.paper) { background: var(--paper); }
+/* L'en-tête repose sur la ligne de fond, avec sa marque centrale. */
+.bar, .hub-head { display: flex; align-items: center; gap: 0.8rem; position: sticky; top: 0; z-index: 5; background-color: var(--paper); background-image: var(--grain); border-bottom: 3px solid var(--terra); }
+.bar { padding: calc(0.8rem + var(--safe-t)) 0 0.7rem; margin-bottom: 1.1rem; }
+.bar::after, .hub-head::after { content: ''; position: absolute; left: 50%; top: 100%; width: 3px; height: 9px; margin-left: -1.5px; background: var(--terra); }
+.bar h2 { margin: 0; font-size: clamp(1.35rem, 5.4vw, 2.1rem); flex: 1; color: var(--teal); text-shadow: 2px 2px 0 rgba(200, 85, 61, 0.55); }
+/* Les encadrés : une feuille tirée en deux passes, filet d'encre et aplat décalé. */
+.panel, .detail, .slot, .news, .drill, .gear, .result-card { background-color: var(--feuille); border: 2px solid var(--ink); border-radius: 2px; box-shadow: 4px 4px 0 var(--terra); }
+.panel { padding: 1rem 1.1rem; }
+.panel h3 { margin-top: 1.1rem; padding-bottom: 0.25rem; color: var(--terra-ink); border-bottom: 2px solid var(--terra); }
+.panel h3:first-child { margin-top: 0; }
+.lead { font-size: 1.05rem; }
+.muted { color: var(--muted); font-size: 0.9rem; }
+.prose li { margin: 0.35em 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.9rem; justify-content: center; align-items: center; margin: 1.3rem 0; }
+
+/* Présentation du match : l'affiche du jour, les deux joueurs en vignettes. */
+.intro-screen { min-height: 100vh; background-size: cover !important; background-position: center !important; color: var(--cream); padding: calc(1.5rem + var(--safe-t)) max(1rem, var(--safe-r)) calc(2rem + var(--safe-b)) max(1rem, var(--safe-l)); display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; }
+.intro-head h2 { font-size: clamp(1.7rem, 6.4vw, 3rem); text-shadow: 0 3px 0 var(--ink); margin: 0.5rem 0; }
+.intro-head p { margin: 0; display: inline-block; padding: 0.25em 0.8em; border-block: 2px solid var(--cream); font-weight: 700; letter-spacing: 0.06em; text-shadow: 0 1px 0 var(--ink); }
+.vs { display: flex; align-items: stretch; justify-content: center; gap: clamp(0.5rem, 3vw, 2rem); width: 100%; max-width: 820px; }
+.vs-card { flex: 1; max-width: 300px; background: var(--feuille); color: var(--ink); border: 2px solid var(--ink); border-radius: 2px; padding: 0.5rem; box-shadow: 5px 5px 0 var(--c); }
+.vs-card img { width: 100%; border-radius: 1px; border: 2px solid var(--ink); background: var(--c); }
+.vs-card h3 { margin: 0.55rem 0 0.2rem; font-family: var(--display); font-weight: 400; font-size: clamp(1rem, 4.4vw, 1.4rem); }
+.vs-card small, .vs-card p { display: block; font-size: 0.85rem; margin: 0.15rem 0; color: var(--ink2); }
+.vs-x { align-self: center; font-family: var(--display); font-size: clamp(1.8rem, 8vw, 4rem); color: var(--cream); text-shadow: 0 4px 0 var(--ink); }
+.intro-screen .btn.ghost { background-color: var(--feuille); border-color: var(--ink); text-decoration: none; box-shadow: 0 3px 0 rgba(20, 30, 24, 0.55); }
+.intro-screen .btn.primary { box-shadow: 0 3px 0 rgba(20, 30, 24, 0.55); }
+.tip { max-width: 34rem; margin: 0; padding: 0.6rem 0.9rem; background-color: var(--teal); background-image: var(--bois); color: var(--cream); border: 2px solid var(--ink); border-radius: 3px; }

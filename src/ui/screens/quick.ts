@@ -5,6 +5,7 @@ import { el, esc, onAct, stars } from '../dom';
 import { portraitUrl } from '../portrait';
 import { PLAYERS, STYLE_LABELS, playerById } from '../../data/players';
 import { SURFACES, VENUES } from '../../data/venues';
+import { VERBE } from '../../game/accueil';
 
 export const LEVELS: [number, string][] = [
   [0.6, 'Tranquille'],
@@ -28,7 +29,7 @@ export function quickScreen(app: App, duo: boolean): HTMLElement {
       <h3>Court</h3>
       <div class="venues">${VENUES.map((v) => `<button class="venue ${q.venueId === v.id ? 'on' : ''}" data-act="venue" data-id="${v.id}" data-testid="venue-${v.id}" style="background:linear-gradient(180deg,${v.pal.skyTop},${v.pal.skyLow} 50%,${v.pal.court} 51%)"><b>${esc(v.name)}</b><small>${esc(SURFACES[v.surface].name)}</small></button>`).join('')}</div>
       ${duo ? '<p class="muted">Joueur 1 : ZQSD/WASD + F G H (signature T). Joueur 2 : flèches + J K L (signature I). Les manettes marchent aussi.</p>' : `<h3>Niveau de l’adversaire</h3><div class="seg">${LEVELS.map(([v, l]) => `<button class="${q.skill === v ? 'on' : ''}" data-act="skill" data-val="${v}" data-testid="skill-${v}">${l}</button>`).join('')}</div>`}
-      <div class="actions"><button class="btn primary big" data-act="play" data-testid="play-quick">Jouer</button></div>`;
+      <div class="actions"><button class="btn primary big" data-act="play" data-testid="play-quick">${VERBE}</button></div>`;
   };
   render();
   onAct(root, (act, t) => {

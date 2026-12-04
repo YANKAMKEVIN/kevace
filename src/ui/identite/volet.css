@@ -1,0 +1,65 @@
+/* Volets : les plaques peintes du tableau de score, pendues à deux pitons. Elles remplacent tous les
+   boutons du jeu. Enfoncée, la plaque bascule sur son bord haut. Une plaque à chiffre (.plaque) est
+   fendue par sa charnière et tourne quand sa valeur change (.bascule). */
+.btn { appearance: none; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; min-height: 48px; padding: 0.5em 1.15em; border: 2px solid var(--ink); border-radius: 3px; background-color: var(--feuille); color: var(--ink); font-weight: 700; letter-spacing: 0.01em; line-height: 1.15; text-align: center; box-shadow: 3px 3px 0 var(--terra); transform-origin: 50% 0; transition: transform 0.09s ease-out, box-shadow 0.09s; }
+/* Les deux pitons. */
+.btn::before { content: ''; position: absolute; left: 7px; right: 7px; top: 4px; height: 5px; pointer-events: none; opacity: 0.5; background: radial-gradient(circle at 2.5px 2.5px, currentColor 0 1.6px, transparent 2.2px) left / 50% 100% no-repeat, radial-gradient(circle at calc(100% - 2.5px) 2.5px, currentColor 0 1.6px, transparent 2.2px) right / 50% 100% no-repeat; }
+.btn:hover { background-color: #fffdf6; }
+.btn:active { transform: perspective(260px) rotateX(-24deg); box-shadow: 1px 1px 0 var(--terra); }
+.btn.primary { background-color: var(--terra-ink); color: var(--cream); box-shadow: 3px 3px 0 var(--deep); }
+.btn.primary:hover { background-color: #b54a30; }
+.btn.primary:active { box-shadow: 1px 1px 0 var(--deep); }
+.btn.big { min-height: 56px; padding: 0.5em 1.4em; font-family: var(--display); font-weight: 400; font-size: 1.3rem; letter-spacing: 0.02em; }
+.btn.small { min-height: 48px; padding: 0.3em 0.85em; font-size: 0.85rem; }
+/* Discret : pas de plaque, le mot posé sur une ligne de court. */
+.btn.ghost { background-color: transparent; border-color: transparent; box-shadow: none; text-decoration: underline; text-decoration-color: var(--terra); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.btn.ghost::before { display: none; }
+.btn.ghost:hover { background-color: rgba(200, 85, 61, 0.1); }
+.btn.danger { color: #a3271a; }
+.btn[disabled] { opacity: 0.45; cursor: default; transform: none; }
+:where(button, summary, input, [tabindex]):focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; box-shadow: 0 0 0 3px var(--cream); }
+
+/* Sur le bois vert du tableau (accueil, pause), l'ombre est celle de la plaque sur la planche. */
+.planche .btn, .btn.glass { box-shadow: 0 3px 0 rgba(20, 30, 24, 0.55); }
+.planche .btn:active, .btn.glass:active { box-shadow: 0 1px 0 rgba(20, 30, 24, 0.55); }
+.planche .btn.ghost { background-color: #e6dcc4; border-color: var(--ink); text-decoration: none; }
+.planche .btn.ghost::before { display: block; }
+.btn.glass { padding: 0.3em 0.4em; font-size: 0.85rem; }
+
+/* Plaque à chiffre : fendue par sa charnière. */
+.plaque { display: inline-flex; align-items: center; justify-content: center; min-width: 1.45em; height: 1.55em; padding: 0 0.22em; border-radius: 2px; background-color: var(--cream); color: var(--ink); font-family: var(--display); font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; background-image: linear-gradient(180deg, transparent calc(50% - 0.5px), rgba(42, 29, 23, 0.3) calc(50% - 0.5px), rgba(42, 29, 23, 0.3) calc(50% + 0.5px), transparent calc(50% + 0.5px)); box-shadow: 0 1.5px 0 rgba(20, 30, 24, 0.6); transform-origin: 50% 0; backface-visibility: hidden; }
+.plaque.bascule, .bascule > .plaque { animation: volet-bascule 0.34s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+@keyframes volet-bascule { from { transform: perspective(220px) rotateX(-92deg); } to { transform: perspective(220px) rotateX(0); } }
+
+/* Choix multiples et onglets : une rangée de plaques sur leur réglette de bois ; la plaque choisie est retournée (terre battue, coche). */
+.seg, .tabs { background-color: var(--teal); background-image: var(--bois); border: 2px solid var(--ink); border-radius: 3px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; }
+.seg button, .tabs button { position: relative; border: 0; border-radius: 2px; background-color: var(--cream); color: var(--ink); min-height: 48px; padding: 0.3em 0.8em; font-weight: 700; font-size: 0.9rem; box-shadow: 0 2px 0 rgba(20, 30, 24, 0.55); transform-origin: 50% 0; transition: transform 0.09s ease-out; white-space: nowrap; }
+.seg button { flex: 1 1 auto; }
+.seg button:active, .tabs button:active { transform: perspective(260px) rotateX(-24deg); }
+.seg button.on, .tabs button.on { background-color: var(--terra-ink); color: var(--cream); }
+.seg button.on::before { content: '✓ '; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; padding: 4px; margin: 0.8rem 0; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button.on { box-shadow: 0 2px 0 rgba(20, 30, 24, 0.55), inset 0 -4px 0 var(--cream); }
+.badge { font-style: normal; background: var(--ink); color: var(--cream); border-radius: 2px; padding: 0 0.4em; font-size: 0.75rem; }
+
+/* Interrupteur : une plaque qui coulisse dans sa glissière ; « oui » porte aussi une coche. */
+.switch { width: 4rem; height: 48px; padding: 0; border: 0; background: transparent; position: relative; flex: none; }
+.switch::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2rem; transform: translateY(-50%); border-radius: 3px; border: 2px solid var(--ink); background: #cfc3a6; box-sizing: border-box; }
+.switch i { position: absolute; top: 50%; left: 5px; width: 1.4rem; height: 1.4rem; transform: translateY(-50%); border-radius: 2px; background: var(--cream); border: 2px solid var(--ink); transition: left 0.15s; font-style: normal; font-size: 0.8rem; font-weight: 800; line-height: 1.15rem; text-align: center; color: var(--ink); }
+.switch.on::before { background: var(--teal); }
+.switch.on i { left: calc(100% - 1.4rem - 5px); }
+.switch.on i::after { content: '✓'; }
+
+/* Étiquettes : catégorie du tournoi, bourse. Des plaquettes, plus des pastilles. */
+.tier { display: inline-block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; border: 1.5px solid var(--ink); border-radius: 2px; padding: 0.2em 0.65em; background: var(--cream); color: var(--ink); text-shadow: none; }
+.t-open { background: #cfe2d4; }
+.t-majeur { background: var(--deep); color: #fff; }
+.t-couronne { background: var(--terra-ink); color: #fff; }
+.coins { display: inline-flex; align-items: center; gap: 0.25em; height: 2.2rem; padding: 0 0.6em; border: 2px solid var(--ink); border-radius: 3px; background-color: var(--cream); font-family: var(--display); font-size: 1.05rem; white-space: nowrap; background-image: linear-gradient(180deg, transparent calc(50% - 0.5px), rgba(42, 29, 23, 0.25) calc(50% - 0.5px), rgba(42, 29, 23, 0.25) calc(50% + 0.5px), transparent calc(50% + 0.5px)); box-shadow: 3px 3px 0 var(--teal); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn:active, .seg button:active, .tabs button:active { transform: none; transition: none; }
+  .plaque.bascule, .bascule > .plaque { animation: none; }
+}

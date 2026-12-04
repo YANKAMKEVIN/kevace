@@ -1,6 +1,6 @@
 /**
  * Accueil (module pur) : un seul gros bouton d'action, qui dépend de l'avancée du joueur.
- * - nouveau joueur : « Jouer » lance tout de suite un premier match guidé ;
+ * - nouveau joueur : « Servir » (le verbe du court, à la place de « Jouer ») lance tout de suite un premier match guidé ;
  * - carrière en cours : « Reprendre la carrière » rouvre la plus récente ;
  * - sinon : « Carrière ».
  * Les autres entrées passent en boutons discrets sous le bouton principal.
@@ -18,6 +18,9 @@ export interface TitleMenu {
   secondary: TitleEntry[];
 }
 
+/** Le verbe du jeu : sur ce court, on ne « joue » pas, on sert. */
+export const VERBE = 'Servir';
+
 const CAREER: TitleEntry = { act: 'career', label: 'Carrière', testid: 'career' };
 const OTHERS: TitleEntry[] = [
   { act: 'quick', label: 'Match rapide', testid: 'quick' },
@@ -29,7 +32,7 @@ const OTHERS: TitleEntry[] = [
 
 export function titleMenu(hasCareer: boolean, seenTutorial: boolean): TitleMenu {
   if (hasCareer) return { primary: { act: 'resume', label: 'Reprendre la carrière', testid: 'resume-career' }, secondary: [CAREER, ...OTHERS] };
-  if (!seenTutorial) return { primary: { act: 'first', label: 'Jouer', testid: 'play' }, secondary: [CAREER, ...OTHERS] };
+  if (!seenTutorial) return { primary: { act: 'first', label: VERBE, testid: 'play' }, secondary: [CAREER, ...OTHERS] };
   return { primary: CAREER, secondary: OTHERS };
 }
 
