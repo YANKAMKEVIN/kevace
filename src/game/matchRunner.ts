@@ -144,7 +144,7 @@ export class MatchRunner {
   private buildPause(): void {
     const m = document.createElement('div');
     m.className = 'pause-menu';
-    m.innerHTML = `<div class="card">
+    m.innerHTML = `<div class="card planche" role="dialog" aria-modal="true" aria-label="Pause">
       <h2>Pause</h2>
       <button class="btn primary" data-act="resume" data-testid="resume">Reprendre</button>
       ${this.setup.drill ? '' : '<button class="btn" data-act="sim-rest" data-testid="sim-rest">Laisser l’IA finir le match</button>'}

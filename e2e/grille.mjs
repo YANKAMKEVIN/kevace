@@ -2,7 +2,7 @@
 /**
  * Grille « top 10 mobile » dans le vrai navigateur, sur un téléphone debout (412 × 915, puis
  * 360 × 640) : un seul gros bouton à l'accueil, à 72-79 % de la hauteur ; un seul toucher avant
- * de jouer ; main fantôme sur le bouton Frappe, qu'on touche à travers elle ; premier coup en
+ * de jouer (le grand volet « Servir ») ; main fantôme sur le bouton Frappe, qu'on touche à travers elle ; premier coup en
  * moins de 10 s, puis la main disparaît pour de bon ; bilan en file avec la suite en dernier ;
  * textes à 4,5:1 au moins et cibles d'au moins 44 px.
  * Usage : npm run build && node e2e/grille.mjs   (BASE_URL pour viser un serveur déjà lancé)
@@ -56,8 +56,9 @@ function contrastOf(el) {
   const layers = [];
   let opaque = false;
   for (let n = el; n; n = n.parentElement) {
-    // Derrière l'accueil et le match, il y a une image : fond inconnu.
-    if (n.matches('.title-screen, .match-screen')) break;
+    // Derrière le match et dans le cadre de l'affiche, il y a une image : fond inconnu.
+    // (L'accueil lui-même est une feuille de papier opaque : son fond est connu.)
+    if (n.matches('.affiche-image, .match-screen')) break;
     const c = parse(getComputedStyle(n).backgroundColor);
     if (c && c[3] > 0) {
       layers.push(c);
@@ -113,6 +114,22 @@ async function titleChecks(page, label) {
   check(low.length === 0, `${label} : textes des boutons de l'accueil à 4,5:1 au moins ${low.map(([t, c]) => `${t} ${c.toFixed(2)}`).join(', ')}`);
 }
 
+/** Identité « tableau de score à volets » : cibles de 48 px, focus visible, lettrage chargé. */
+async function identityChecks(page, label) {
+  const petits = await page.evaluate(() => [...document.querySelectorAll('.title-screen button')].map((b) => [b.textContent.trim(), b.getBoundingClientRect()]).filter(([, r]) => r.width < 48 || r.height < 48).map(([n, r]) => `${n} ${Math.round(r.width)}×${Math.round(r.height)}`));
+  check(petits.length === 0, `${label} : volets de l'accueil d'au moins 48 px ${petits.join(', ')}`);
+  check(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('32px Limelight') && getComputedStyle(document.querySelector('.logo h1')).fontFamily.includes('Limelight'); }), `${label} : titre en Limelight, police embarquée chargée`);
+  await page.keyboard.press('Tab');
+  const focus = await page.evaluate(() => { const e = document.activeElement; const c = getComputedStyle(e); return [e.matches('.title-cta .btn.primary'), c.outlineStyle, parseFloat(c.outlineWidth)]; });
+  check(focus[0] === true && focus[1] === 'solid' && focus[2] >= 3, `${label} : le clavier arrive d'abord sur le grand volet, contour de focus visible (${focus.join(' ')})`);
+  await page.evaluate(() => document.activeElement.blur());
+  const roles = await page.evaluate(() => [...document.querySelectorAll('.title-screen button')].every((b) => b.type === 'button' && b.textContent.trim().length > 0));
+  check(roles && (await page.locator('nav.menu[aria-label]').count()) === 1, `${label} : chaque volet est un vrai bouton nommé, le menu est une navigation nommée`);
+}
+
+/** Les deux plaques du tableau de l'accueil, et si l'une d'elles est en train de basculer. */
+const echange = (page) => page.evaluate(() => { const e = document.querySelector('[data-testid=echange]'); return { etat: e.dataset.mouvement, texte: [...e.querySelectorAll('.plaque')].map((p) => p.textContent).join(' '), anim: [...e.querySelectorAll('.plaque')].map((p) => getComputedStyle(p).animationName).join(' ') }; });
+
 async function phone(browser) {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'no-preference' });
   const page = await ctx.newPage();
@@ -123,11 +140,11 @@ async function phone(browser) {
   await page.goto(BASE);
   await page.waitForFunction(() => document.body.dataset.screen === 'title');
   await page.waitForTimeout(400);
-  check((await page.locator('[data-testid=play]').textContent()).trim() === 'Jouer', 'nouveau joueur : le bouton principal dit « Jouer »');
+  check((await page.locator('[data-testid=play]').textContent()).trim() === 'Servir', 'nouveau joueur : le grand volet dit « Servir » (le verbe du court, plus « Jouer »)');
   await titleChecks(page, '412 × 915');
   await page.screenshot({ path: `${OUT}/grille_1_accueil.png` });
 
-  // Un seul toucher avant de jouer : « Jouer » ouvre directement le court.
+  // Un seul toucher avant de jouer : « Servir » ouvre directement le court.
   const screens = [];
   await page.exposeFunction('__screen', (s) => screens.push(s));
   await page.evaluate(() => new MutationObserver(() => window.__screen(document.body.dataset.screen)).observe(document.body, { attributes: true, attributeFilter: ['data-screen'] }));
@@ -196,6 +213,14 @@ async function phone(browser) {
   await page.goto(BASE);
   await page.waitForFunction(() => document.body.dataset.screen === 'title');
   check((await page.locator('.title-cta .btn.primary').getAttribute('data-testid')) === 'career', 'joueur déjà guidé : le bouton principal mène à la Carrière');
+  await identityChecks(page, '412 × 915');
+  // Mouvement signature : au repos, le tableau de l'accueil joue un jeu tout seul, plaque après plaque.
+  const m0 = await echange(page);
+  await page.waitForFunction((t) => [...document.querySelectorAll('[data-testid=echange] .plaque')].map((p) => p.textContent).join(' ') !== t, m0.texte, { timeout: 6000 }).catch(() => {});
+  const m1 = await echange(page);
+  check(m0.etat === 'actif' && m1.texte !== m0.texte && m1.anim.includes('volet-bascule'), `mouvement signature : une plaque bascule au repos (${m0.texte} → ${m1.texte})`);
+  const low = (await texts(page, '.tableau-menu')).concat(await texts(page, '.affiche')).filter(([, c]) => c < 4.5);
+  check(low.length === 0, `textes de l'affiche et du tableau à 4,5:1 au moins ${low.map(([t, c]) => `${t} ${c.toFixed(2)}`).join(', ')}`);
   await page.locator('[data-testid=quick]').click();
   await page.locator('[data-testid=play-quick]').click();
   await page.waitForFunction(() => window.__kevace.app.runner && !window.__kevace.app.runner.inIntro, null, { timeout: 15000 });
@@ -206,13 +231,28 @@ async function phone(browser) {
 }
 
 async function smallPhone(browser) {
-  const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  // Petit téléphone, et mouvement réduit demandé par le système.
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   await page.goto(BASE);
   await page.waitForFunction(() => document.body.dataset.screen === 'title');
   await page.waitForTimeout(400);
   await titleChecks(page, '360 × 640');
   await page.screenshot({ path: `${OUT}/grille_4_accueil_360.png` });
+  await identityChecks(page, '360 × 640');
+  const f0 = await echange(page);
+  await page.waitForTimeout(2600);
+  const f1 = await echange(page);
+  check(f0.etat === 'fige' && f0.texte === '40 30' && f1.texte === f0.texte && /^none( none)*$/.test(f1.anim), `mouvement réduit : le tableau reste figé (${f1.texte}), aucune animation`);
+  const press = await page.locator('[data-testid=play]').evaluate((e) => { const c = getComputedStyle(e); return c.transitionDuration + ' ' + c.animationName; });
+  check(/^0s( |,|$)/.test(press) && press.endsWith('none'), `mouvement réduit : le volet ne bascule plus (${press})`);
+  // Couché : l'affiche à gauche, le tableau à droite, tout tient dans l'écran.
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.waitForTimeout(300);
+  const dedans = await page.evaluate(() => [...document.querySelectorAll('.title-screen button, .logo h1, .tableau-tete')].every((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; }));
+  const chevauche = await page.evaluate(() => { const a = document.querySelector('.affiche').getBoundingClientRect(); const t = document.querySelector('.tableau-menu').getBoundingClientRect(); const dans = [...document.querySelectorAll('.logo h1, .logo p, .affiche-tete span')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= a.left && r.right <= a.right + 0.5; }); return a.right > t.left || !dans; });
+  check(dedans && !chevauche, '640 × 360 couché : titre et volets dans l’écran, les textes de l’affiche restent entre ses couloirs');
+  await page.screenshot({ path: `${OUT}/grille_5_accueil_couche.png` });
   await ctx.close();
 }
 

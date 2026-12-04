@@ -57,8 +57,8 @@ describe('premier geste guidé', () => {
 });
 
 describe('accueil à un seul bouton', () => {
-  it('nouveau joueur : « Jouer » ; carrière en cours : « Reprendre » ; sinon « Carrière »', () => {
-    expect(titleMenu(false, false).primary).toEqual({ act: 'first', label: 'Jouer', testid: 'play' });
+  it('nouveau joueur : « Servir » (le verbe du court) ; carrière en cours : « Reprendre » ; sinon « Carrière »', () => {
+    expect(titleMenu(false, false).primary).toEqual({ act: 'first', label: 'Servir', testid: 'play' });
     expect(titleMenu(true, true).primary.act).toBe('resume');
     expect(titleMenu(false, true).primary.testid).toBe('career');
   });

@@ -1,9 +1,10 @@
-/** Tableau d'affichage, jauges Soleil, annonces et vitesse de service pendant le match. */
+/** Tableau de score à volets, ardoises des jauges Soleil, annonces et vitesse de service pendant le match. */
 import type { MatchEngine } from '../match/engine';
 import { pointLabel, pressureLabel, scoreCall, type Side } from '../match/scoring';
 import { SPECIAL_INFO } from '../data/players';
 import { esc } from './dom';
 import { SPECIAL_COLORS } from '../render/theme';
+import { ligneTableau, valeurs, type LigneTableau } from './identite/tableau';
 
 export class Hud {
   readonly root: HTMLElement;
@@ -14,6 +15,8 @@ export class Hud {
   private speed: HTMLElement;
   private pressure: HTMLElement;
   private key = '';
+  /** Valeurs des plaques au dernier affichage, par ligne (haut, bas) : seules celles qui changent basculent. */
+  private avant: [string[] | null, string[] | null] = [null, null];
   private bannerT = 0;
   private speedT = 0;
 
@@ -22,7 +25,7 @@ export class Hud {
     this.root.className = 'hud';
     this.root.dataset.testid = 'hud';
     this.root.innerHTML = `
-      <div class="board" data-testid="scoreboard"></div>
+      <div class="board" data-testid="scoreboard" role="table" aria-label="Tableau de score"></div>
       <div class="pressure"></div>
       <div class="meters">
         ${eng.players
@@ -35,7 +38,7 @@ export class Hud {
       </div>
       <div class="banner"><b></b><small></small></div>
       <div class="speed"></div>
-      <button class="pause-btn" data-act="pause" data-testid="pause" aria-label="Pause">❚❚</button>`;
+      <button type="button" class="pause-btn" data-act="pause" data-testid="pause" aria-label="Pause"><span aria-hidden="true">❚❚</span></button>`;
     parent.appendChild(this.root);
     this.board = this.root.querySelector('.board')!;
     this.meters = [...this.root.querySelectorAll<HTMLElement>('.meter')];
@@ -71,14 +74,20 @@ export class Hud {
     const key = JSON.stringify([s.points, s.games, s.sets, s.server, s.tiebreak, s.history.length]);
     if (key !== this.key) {
       this.key = key;
-      const row = (i: Side): string => {
+      const ligne = (i: Side): LigneTableau => {
         const p = eng.players[i];
-        const sets = s.history.map((h) => `<span class="set ${h[i] > h[i === 0 ? 1 : 0] ? 'won' : ''}">${h[i]}</span>`).join('');
-        return `<div class="row ${s.server === i ? 'serving' : ''}">
-          <span class="dot"></span><span class="nm" style="--c:${p.def.colors.shirt}">${esc(p.def.short)}</span>
-          ${sets}<span class="games">${s.games[i]}</span><span class="pts">${s.winner === -1 ? pointLabel(s, i) : ''}</span></div>`;
+        return {
+          nom: p.def.short,
+          couleur: p.def.colors.shirt,
+          service: s.server === i,
+          sets: s.history.map((h) => ({ jeux: h[i], gagne: h[i] > h[i === 0 ? 1 : 0] })),
+          jeux: s.games[i],
+          points: s.winner === -1 ? pointLabel(s, i) : '',
+        };
       };
-      this.board.innerHTML = row(1) + row(0);
+      const lignes = [ligne(1), ligne(0)] as const;
+      this.board.innerHTML = lignes.map((l, k) => ligneTableau(l, this.avant[k as 0 | 1])).join('');
+      this.avant = [valeurs(lignes[0]), valeurs(lignes[1])];
       const pr = s.winner === -1 ? pressureLabel(s) : null;
       this.pressure.textContent = pr ?? (s.tiebreak ? 'Jeu décisif' : '');
       this.pressure.classList.toggle('in', !!pr || s.tiebreak);

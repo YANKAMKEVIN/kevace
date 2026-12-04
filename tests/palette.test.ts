@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { type Deficiency, type Rgb, contrast, deltaE, hex, simulate } from './support/vision';
 import { CORAL, SUN } from '../src/render/theme';
 
-const css = readFileSync(new URL('../src/ui/styles.css', import.meta.url), 'utf8');
+/** Toutes les feuilles de style du jeu : la base, puis l'habillage rangé par composant dans ui/identite/. */
+const css = ['styles.css', 'identite/lettrage.css', 'identite/affiche.css', 'identite/volet.css', 'identite/tableau.css'].map((f) => readFileSync(new URL(`../src/ui/${f}`, import.meta.url), 'utf8')).join('\n');
 const token = (name: string): Rgb => {
   const m = css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`));
   if (!m) throw new Error(`jeton introuvable : ${name}`);
@@ -15,7 +16,7 @@ const bgOf = (sel: string): Rgb => {
   if (!m) throw new Error(`fond introuvable : ${sel}`);
   return m[2] ? token(m[2]) : hex(m[1]!);
 };
-const PAPERS: Rgb[] = [token('paper'), token('cream'), hex('#fffaf0')];
+const PAPERS: Rgb[] = [token('paper'), token('cream'), token('feuille')];
 const CVDS: Deficiency[] = ['protanopie', 'deutéranopie', 'tritanopie'];
 
 describe('palette : lisibilité', () => {
@@ -23,6 +24,12 @@ describe('palette : lisibilité', () => {
     for (const bg of PAPERS) for (const fg of ['ink', 'ink2', 'muted', 'terra-ink', 'coral-ink']) expect(contrast(token(fg), bg), `${fg}`).toBeGreaterThanOrEqual(4.5);
     expect(css).not.toMatch(/--paper:\s*#fff(fff)?\b/i);
     expect(css).not.toMatch(/--ink:\s*#000(000)?\b/i);
+  });
+  it('volets et tableau : crème sur la terre battue, sur le vert gazon et sur le bleu, encre sur la plaque crème', () => {
+    for (const fond of ['terra-ink', 'teal', 'deep']) expect(contrast(token('cream'), token(fond)), fond).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token('ink'), token('cream'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token('ink'), hex('#e6dcc4'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token('ink2'), hex('#d5cab0'))).toBeGreaterThanOrEqual(4.5);
   });
   it('boutons : texte d’encre sur le soleil, crème sur l’encre et sur le corail foncé', () => {
     expect(contrast(token('ink'), token('sun'))).toBeGreaterThanOrEqual(4.5);

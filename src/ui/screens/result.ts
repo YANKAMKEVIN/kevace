@@ -52,7 +52,7 @@ function drillResult(app: App, root: HTMLElement, view: Extract<ResultView, { ki
     ${pop(1, `<p class="big-score" data-testid="score">${score}</p>`)}
     ${pop(2, `<p class="medal">${stars(view.medal)}</p><p>${medal}</p>`)}
     ${pop(3, `<p class="next" data-testid="next-reward">${esc(next)}</p>`)}
-    <div class="actions"><button class="btn primary big" data-act="again" data-testid="again">Rejouer</button><button class="btn ghost" data-act="drills" data-testid="continue-result">Défis</button></div></div>`;
+    <div class="actions"><button class="btn primary big" data-act="again" data-testid="again">Resservir</button><button class="btn ghost" data-act="drills" data-testid="continue-result">Défis</button></div></div>`;
   onAct(root, (act) => {
     app.audio.click();
     if (act === 'again') app.playDrill(view.drill, app.lastQuick.p0);
