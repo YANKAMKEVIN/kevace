@@ -101,6 +101,8 @@ export class MatchRunner {
     parent.appendChild(this.root);
     this.renderer = new Renderer(this.canvas);
     this.renderer.setVenue(this.engine.venue, artImage(`court_${this.engine.venue.id}`));
+    this.renderer.reading.humans = [setup.humans[0], setup.humans[1]];
+    this.renderer.reading.reset();
     this.hud = new Hud(this.root, this.engine);
     input.duo = setup.humans[0] && setup.humans[1];
     const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
