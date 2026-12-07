@@ -11,6 +11,7 @@ import { drawBackdrop, standBands } from './backdrop';
 import { Director, crowdLift } from './director';
 import { drawPlayer, drawShadow } from './sprites';
 import { Fx } from './fx';
+import { Reading } from './reading';
 import { BALL, BALL_DARK, INK, SPECIAL_COLORS } from './theme';
 
 type Ctx = CanvasRenderingContext2D;
@@ -19,6 +20,8 @@ export class Renderer {
   readonly cam = new Camera();
   readonly fx = new Fx();
   readonly director = new Director();
+  /** Aides de lecture : point de rebond, zone de frappe, charge (1.5). */
+  readonly reading = new Reading();
   private bands: { top: number; bottom: number }[] = [];
   private ctx: Ctx;
   private bg: HTMLCanvasElement;
@@ -94,6 +97,7 @@ export class Renderer {
     this.drawCheer(ctx);
     this.fx.drawMarks(ctx, cam);
     if (this.target) this.drawTarget(ctx);
+    this.reading.draw(ctx, cam, eng, this.time);
     const b = eng.ball;
     // Trace de balle.
     if (b.live && eng.phase !== 'serve') {

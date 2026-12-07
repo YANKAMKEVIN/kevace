@@ -33,6 +33,16 @@ L'interface est fabriquée avec ce dont le jeu parle : une **affiche de tournoi 
 - **Lisibilité** : textes à 4,5:1 au moins (brun sur crème), cibles d'au moins 44 px partout (48 px pour les volets), aucune information portée par la seule couleur (étoiles pleines ou creuses, coches sur les interrupteurs, le vainqueur et le joueur choisi, bord plein ou pointillé du coup signature).
 - Vérifié par `e2e/grille.mjs` (lancé par `npm run e2e`) et par `tests/guide.test.ts`, `tests/praise.test.ts`, `tests/palette.test.ts` (contrastes et simulation de daltonisme, ΔE ≥ 10).
 
+## Lire le jeu (version 1.5)
+
+Comme dans les bons jeux de tennis mobiles, le court aide à lire l'échange, sans jouer à ta place :
+
+- **point de rebond** : quand l'adversaire frappe, une cible dorée apparaît là où la balle va rebondir et se resserre jusqu'au rebond ;
+- **zone de frappe** : un anneau au sol autour de ton joueur montre sa portée ; il s'allume en doré quand la balle est frappable ;
+- **charge du coup** : un arc se remplit autour de tes pieds pendant que tu prépares le coup, et brille dans la fenêtre « Parfait ».
+
+Les aides ne s'affichent que pour les joueurs humains. Courbes testées dans `tests/reading.test.ts`.
+
 ## Le stade et la réalisation
 
 - **Un vrai stade** : tribunes latérales pleines, muret décoré, chaise d'arbitre sous son parasol, lumière de fin d'après-midi et ombre des gradins sur le court. Le décor remplit l'écran dans tous les formats.
