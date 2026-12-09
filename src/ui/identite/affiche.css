@@ -17,9 +17,9 @@
 .affiche-image .attract { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* … le filet sous l'image (la bande du titre)… */
 .logo { margin: 14px -12px 0; padding: 0 14px; text-align: left; }
-.logo h1 { margin: 0; font-size: clamp(3.4rem, min(19vw, 11vh), 6.4rem); line-height: 0.92; letter-spacing: 0; color: var(--teal); text-shadow: 3px 3px 0 rgba(200, 85, 61, 0.85); }
+.logo h1 { margin: 0; font-size: clamp(2.6rem, min(13vw, 8.5vh), 5rem); line-height: 0.92; letter-spacing: 0; color: var(--teal); text-shadow: 3px 3px 0 rgba(200, 85, 61, 0.85); }
 .logo h1 em { font-style: normal; color: var(--terra-ink); text-shadow: 3px 3px 0 rgba(42, 111, 151, 0.75); }
-.logo p { margin: 6px 0 0; padding-top: 6px; border-top: 2px solid var(--terra); font-family: var(--body); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.42em; text-transform: uppercase; color: var(--ink); }
+.logo p { margin: 6px 0 0; padding-top: 6px; border-top: 2px solid var(--terra); font-family: var(--body); font-weight: 700; font-size: clamp(0.62rem, 2.7vw, 0.8rem); letter-spacing: 0.3em; white-space: nowrap; text-transform: uppercase; color: var(--ink); }
 /* … et les carrés de service, séparés par la ligne médiane, pour les chiffres du tournoi. */
 .affiche-carres { display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; margin: 8px -12px 0; padding: 0; border-block: 2px solid var(--terra); }
 .affiche-carres li { display: flex; align-items: baseline; justify-content: center; gap: 0.4em; padding: 6px 4px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink2); }
@@ -48,9 +48,9 @@
 @media (orientation: landscape) and (max-height: 520px) {
   .affiche { top: calc(10px + var(--safe-t)); bottom: calc(10px + var(--safe-b)); right: auto; left: max(14px, var(--safe-l)); width: calc(52% - 14px - max(14px, var(--safe-l))); }
   .affiche-image { margin-top: 8px; background-position: 70% 40%; }
-  .logo { margin-top: 8px; display: flex; align-items: baseline; gap: 0.8rem; }
-  .logo h1 { font-size: clamp(2.4rem, 13vh, 3.4rem); }
-  .logo p { flex: 1; border-top: 0; border-bottom: 2px solid var(--terra); padding: 0 0 4px; margin: 0; font-size: 0.7rem; letter-spacing: 0.3em; white-space: nowrap; }
+  .logo { margin-top: 8px; }
+  .logo h1 { font-size: clamp(1.9rem, 10vh, 2.8rem); white-space: nowrap; }
+  .logo p { margin-top: 4px; padding-top: 4px; font-size: 0.66rem; letter-spacing: 0.24em; white-space: nowrap; }
   .tableau-menu { top: 0; left: 52%; border-top: 0; border-left: 3px solid var(--ink); box-shadow: inset 5px 0 0 rgba(255, 255, 255, 0.12); }
   .tableau-tete { top: calc(14px + var(--safe-t)); left: 18px; right: max(18px, var(--safe-r)); }
   .tableau-pied { display: block; }
@@ -61,7 +61,7 @@
 }
 @media (orientation: landscape) and (max-height: 520px) and (max-width: 720px) {
   .affiche-tete { font-size: 0.6rem; letter-spacing: 0.06em; }
-  .logo h1 { font-size: clamp(2rem, 11vh, 2.6rem); }
+  .logo h1 { font-size: clamp(1.6rem, 9vh, 2.1rem); }
   .logo p { font-size: 0.6rem; letter-spacing: 0.14em; }
 }
 
