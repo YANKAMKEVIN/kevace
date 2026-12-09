@@ -39,6 +39,14 @@
 .banner small:empty { display: none; }
 .speed { position: absolute; right: 12px; bottom: 16px; font-family: var(--display); font-size: 1.4rem; color: var(--cream); text-shadow: 0 2px 0 var(--ink); opacity: 0; transition: opacity 0.3s; }
 .speed.in { opacity: 1; }
+.rally { position: absolute; left: calc(12px + var(--safe-l, 0px)); top: calc(124px + var(--safe-t, 0px)); transform: translateX(-8px); transform-origin: 0 50%; padding: 0.25em 0.8em; background-color: var(--cream); color: var(--ink); border: 2px solid var(--ink); border-radius: 3px; box-shadow: 0 3px 0 rgba(20, 30, 24, 0.6); font-family: var(--display); font-size: 1.05rem; white-space: nowrap; opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.rally.in { opacity: 1; transform: none; }
+.has-touch .rally { top: calc(150px + var(--safe-t, 0px)); }
+.rally[data-niveau='2'] { background-color: var(--sun); }
+.rally[data-niveau='3'] { background-color: var(--coral); color: var(--cream); }
+.rally.bat { animation: rally-bat 0.24s ease-out; }
+@keyframes rally-bat { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .rally.bat { animation: none; } }
 .has-touch .speed { bottom: auto; right: auto; left: 12px; top: 120px; }
 /* Le compteur du défi : une plaque pendue sous le tableau. */
 .drill-box { position: absolute; left: calc(10px + var(--safe-l)); top: calc(98px + var(--safe-t)); padding: 0.3em 0.9em; background-color: var(--cream); color: var(--ink); border: 2px solid var(--ink); border-radius: 3px; box-shadow: 0 3px 0 rgba(20, 30, 24, 0.6); font-size: 0.9rem; white-space: nowrap; }

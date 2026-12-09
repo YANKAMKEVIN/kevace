@@ -18,7 +18,9 @@ import type { Settings } from '../save/save';
 import { artImage } from '../ui/art';
 import { esc, onAct } from '../ui/dom';
 import { SPECIAL_INFO } from '../data/players';
-import { CORAL, CREAM, SUN } from '../render/theme';
+import { CORAL, CREAM, SPECIAL_COLORS, SUN } from '../render/theme';
+import { ARRET_S, forceFrappe, natureFrappe } from '../render/impact';
+import { mouvementReduit } from '../ui/identite/mouvement';
 import { guideStep, isFirstGesture } from '../match/guide';
 import { GuideOverlay } from '../ui/guide';
 
@@ -70,6 +72,11 @@ export class MatchRunner {
   private ended = false;
   private endT = 0;
   private auto = false;
+  /** Le dernier coup annoncé était un « Parfait » (l'événement précède la frappe). */
+  private parfait = false;
+  /** Arrêt sur frappe restant (s de temps réel). */
+  private arret = 0;
+  private readonly reduit = mouvementReduit();
   private autoSpeed = 1;
   private unmountTouch: (() => void) | null = null;
   private guide: GuideOverlay | null = null;
@@ -272,7 +279,12 @@ export class MatchRunner {
       return;
     }
     if (!this.paused) {
-      const speed = (this.auto ? this.autoSpeed : dir.timeScale) * this.settings.gameSpeed;
+      let speed = (this.auto ? this.autoSpeed : dir.timeScale) * this.settings.gameSpeed;
+      if (this.arret > 0) {
+        // Arrêt sur frappe : le jeu se fige un instant, l'onde d'impact continue de s'ouvrir.
+        this.arret -= dt;
+        speed *= 0.04;
+      }
       this.acc += dt * speed;
       const humanIts: [Intent | null, Intent | null] = [null, null];
       for (const s of [0, 1] as Side[]) if (this.setup.humans[s] && !this.auto) humanIts[s] = this.humanIntent(s);
@@ -322,6 +334,12 @@ export class MatchRunner {
     switch (e.t) {
       case 'hit': {
         const special = e.kind === 'special';
+        const nature = natureFrappe(e.kind, this.parfait);
+        this.parfait = false;
+        const teinte = nature === 'signature' ? SPECIAL_COLORS[eng.players[e.by].def.special] ?? SUN : nature === 'parfait' ? SUN : nature === 'smash' ? CORAL : CREAM;
+        fx.impact(b.x, b.y, b.z, forceFrappe(e.speed, nature), teinte, this.reduit);
+        if (!this.auto && !this.reduit) this.arret = Math.max(this.arret, ARRET_S[nature]);
+        this.hud.echange(eng.rally);
         this.audio.hit(e.speed / 220, special);
         if (special) {
           fx.flash = 1;
@@ -340,6 +358,7 @@ export class MatchRunner {
         break;
       }
       case 'perfect':
+        this.parfait = true;
         if (this.setup.humans[e.by]) fx.text(b.x, b.y, b.z + 0.6, 'Parfait !', SUN);
         break;
       case 'bounce': {
@@ -366,6 +385,7 @@ export class MatchRunner {
         }
         break;
       case 'point': {
+        this.hud.finEchange(eng.rally);
         const w = eng.players[e.winner];
         const human = this.setup.humans[e.winner];
         const big = e.reason === 'gagnant' || e.reason === 'ace';

@@ -43,6 +43,14 @@ Comme dans les bons jeux de tennis mobiles, le court aide à lire l'échange, sa
 
 Les aides ne s'affichent que pour les joueurs humains. Courbes testées dans `tests/reading.test.ts`.
 
+## La frappe se sent (version 1.6)
+
+- **impact** : chaque coup laisse une onde et des éclats au point de contact, d'autant plus forts que la balle part vite (crème pour un coup normal, doré pour un « Parfait », corail pour un smash, couleur du coup signature) ;
+- **arrêt sur frappe** : un « Parfait », un smash ou un coup signature figent l'image un instant (70 à 110 ms), comme dans les jeux de sport ;
+- **compteur d'échange** : dès la 4e frappe, une plaque « Échange · N » bat à chaque coup sous le tableau, se dore à 10 (« Bel échange ») et vire au corail à 16 (« Échange fou »).
+
+En mouvement réduit, ni éclats ni arrêt sur frappe ni battement. Courbes testées dans `tests/impact.test.ts`.
+
 ## Le stade et la réalisation
 
 - **Un vrai stade** : tribunes latérales pleines, muret décoré, chaise d'arbitre sous son parasol, lumière de fin d'après-midi et ombre des gradins sur le court. Le décor remplit l'écran dans tous les formats.
