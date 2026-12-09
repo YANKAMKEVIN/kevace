@@ -1,6 +1,6 @@
 {
   "appId": "dev.kevin.kevace",
-  "appName": "KEVACE",
+  "appName": "Balle de match",
   "webDir": "dist",
   "backgroundColor": "#2a1d17",
   "loggingBehavior": "debug",
