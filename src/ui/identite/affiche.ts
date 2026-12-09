@@ -23,7 +23,7 @@ export function affiche(i: AfficheInfos): string {
   return `<header class="affiche">
       <p class="affiche-tete"><span>Grand tournoi de tennis</span><span>Entrée libre</span></p>
       <div class="affiche-image"${i.art ? ` style="background-image:url('${i.art}')"` : ''}>${i.art ? '' : '<canvas class="attract" aria-hidden="true"></canvas>'}</div>
-      <div class="logo"><h1>Kev<em>Ace</em></h1><p>Circuit Soleil</p></div>
+      <div class="logo"><h1>Balle de <em>match</em></h1><p>Tennis arcade en tournoi</p></div>
       <ul class="affiche-carres" aria-label="Le tournoi en chiffres">${carre(i.joueurs, 'joueurs')}${carre(i.courts, 'courts')}${carre(i.tournois, 'tournois')}</ul>
     </header>`;
 }
