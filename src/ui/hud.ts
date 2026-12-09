@@ -4,6 +4,7 @@ import { pointLabel, pressureLabel, scoreCall, type Side } from '../match/scorin
 import { SPECIAL_INFO } from '../data/players';
 import { esc } from './dom';
 import { SPECIAL_COLORS } from '../render/theme';
+import { palierEchange } from '../render/impact';
 import { ligneTableau, valeurs, type LigneTableau } from './identite/tableau';
 
 export class Hud {
@@ -19,6 +20,8 @@ export class Hud {
   private avant: [string[] | null, string[] | null] = [null, null];
   private bannerT = 0;
   private speedT = 0;
+  private rally: HTMLElement;
+  private rallyT = 0;
 
   constructor(parent: HTMLElement, eng: MatchEngine) {
     this.root = document.createElement('div');
@@ -38,6 +41,7 @@ export class Hud {
       </div>
       <div class="banner"><b></b><small></small></div>
       <div class="speed"></div>
+      <div class="rally" data-testid="rally" aria-live="off"></div>
       <button type="button" class="pause-btn" data-act="pause" data-testid="pause" aria-label="Pause"><span aria-hidden="true">❚❚</span></button>`;
     parent.appendChild(this.root);
     this.board = this.root.querySelector('.board')!;
@@ -46,6 +50,27 @@ export class Hud {
     this.sub = this.root.querySelector('.banner small')!;
     this.speed = this.root.querySelector('.speed')!;
     this.pressure = this.root.querySelector('.pressure')!;
+    this.rally = this.root.querySelector('.rally')!;
+  }
+
+  /** Compteur d'échange : apparaît dès la 4e frappe, bat à chaque coup, se dore quand l'échange dure. */
+  echange(n: number): void {
+    const p = palierEchange(n);
+    if (!p) return;
+    const r = this.rally;
+    r.textContent = p.texte;
+    r.dataset.niveau = String(p.niveau);
+    r.classList.add('in');
+    r.classList.remove('bat');
+    void r.offsetWidth;
+    r.classList.add('bat');
+    this.rallyT = 0;
+  }
+
+  /** Fin du point : la plaque reste un instant (plus longtemps après un bel échange), puis s'en va. */
+  finEchange(n: number): void {
+    if (!this.rally.classList.contains('in')) return;
+    this.rallyT = n >= 10 ? 1.6 : 0.6;
   }
 
   show(text: string, sub = '', ms = 1300): void {
@@ -65,6 +90,10 @@ export class Hud {
     if (this.bannerT > 0) {
       this.bannerT -= dt;
       if (this.bannerT <= 0) this.banner.parentElement!.classList.remove('in');
+    }
+    if (this.rallyT > 0) {
+      this.rallyT -= dt;
+      if (this.rallyT <= 0) this.rally.classList.remove('in', 'bat');
     }
     if (this.speedT > 0) {
       this.speedT -= dt;

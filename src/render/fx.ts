@@ -1,6 +1,7 @@
 /** Effets visuels : poussière de rebond, éclats d'impact, traces de balle, confettis, textes flottants. */
 import type { Camera } from './camera';
 import { INK } from './theme';
+import { eclats, onde, ONDE_S } from './impact';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -27,6 +28,15 @@ interface FloatText {
   life: number;
 }
 
+interface Ring {
+  x: number;
+  y: number;
+  z: number;
+  t: number;
+  force: number;
+  color: string;
+}
+
 interface Mark {
   x: number;
   y: number;
@@ -39,6 +49,7 @@ export class Fx {
   private live: Particle[] = [];
   private texts: FloatText[] = [];
   marks: Mark[] = [];
+  rings: Ring[] = [];
   flash = 0;
   shake = 0;
   maxParticles = 260;
@@ -71,6 +82,13 @@ export class Fx {
 
   dust(x: number, y: number, color: string): void {
     this.burst(x, y, 0.02, 9, color, 1.4, 0.07, 0.5, 3);
+  }
+
+  /** Impact de frappe : une onde au point de contact et des éclats, selon la force du coup (0 … 1). */
+  impact(x: number, y: number, z: number, force: number, color: string, reduit = false): void {
+    this.rings.push({ x, y, z, t: 0, force, color });
+    if (this.rings.length > 6) this.rings.shift();
+    if (!reduit) this.burst(x, y, z, eclats(force), color, 3 + force * 5, 0.08 + force * 0.07, 0.34, 2);
   }
 
   text(x: number, y: number, z: number, text: string, color: string): void {
@@ -120,6 +138,8 @@ export class Fx {
       t.z += dt * 0.8;
       if (t.life <= 0) this.texts.splice(i, 1);
     }
+    for (const r of this.rings) r.t += dt;
+    this.rings = this.rings.filter((r) => r.t < ONDE_S);
     for (const m of this.marks) m.life -= dt;
     this.marks = this.marks.filter((m) => m.life > 0);
     this.flash = Math.max(0, this.flash - dt * 3);
@@ -137,6 +157,29 @@ export class Fx {
   }
 
   draw(ctx: Ctx, cam: Camera): void {
+    for (const r of this.rings) {
+      const q = cam.project(r.x, r.y, r.z);
+      const o = onde(r.t);
+      const rad = Math.max(16 + 18 * r.force, q.s * (0.5 + 1.1 * r.force)) * o.r;
+      const lw = Math.max(3, q.s * 0.08 * r.force + 2) * (0.4 + 0.6 * o.a);
+      ctx.globalAlpha = o.a * 0.55;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = lw + 3;
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = o.a;
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = o.a * 0.5;
+      ctx.fillStyle = '#fffbe8';
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, Math.max(3, (10 + 14 * r.force) * (1 - o.r)), 0, Math.PI * 2);
+      ctx.fill();
+    }
     for (const p of this.live) {
       const q = cam.project(p.x, p.y, p.z);
       ctx.globalAlpha = Math.min(1, (p.life / p.max) * 1.5);
