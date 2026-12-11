@@ -17,6 +17,22 @@ export interface View {
 
 /** Cadre de repos : un rien de marge pour pouvoir suivre la balle sans jamais montrer le bord de l'image. */
 export const REST_ZOOM = 1.035;
+/**
+ * Au téléphone tenu droit, la caméra se rapproche : le court tient toujours en largeur (la projection garde
+ * une marge de 1,4 m de chaque côté), mais les joueurs grandissent d'un quart et le bas de l'écran,
+ * vide jusqu'ici au-dessus des commandes, se remplit.
+ */
+export const PORTRAIT_ZOOM = 1.24;
+/** Part de la marge verticale utilisée pour suivre la balle : vers le fond du court, et (moins) vers nous. */
+const SUIVI_FOND = 0.55;
+const SUIVI_PRES = 0.3;
+
+/** Cadre de repos selon le format de l'écran. */
+export function restZoom(w: number, h: number): number {
+  // Les écrans courts (16:9) n'ont pas la hauteur libre : on ne s'y rapproche pas. Pleinement à partir de 2:1.
+  const k = clamp((h / Math.max(1, w) - 1.8) / 0.22, 0, 1);
+  return REST_ZOOM + (PORTRAIT_ZOOM - REST_ZOOM) * k;
+}
 export const INTRO_S = 2.6;
 const INTRO_ZOOM = 1.9;
 
@@ -33,7 +49,7 @@ export function clampView(v: View, w: number, h: number): View {
 /** Entrée sur le court : part du haut du décor (ciel, tribunes), glisse de côté et descend jusqu'au cadre de jeu. */
 export function introView(t: number, w: number, h: number): View {
   const k = smooth(t / INTRO_S);
-  const zoom = INTRO_ZOOM + (REST_ZOOM - INTRO_ZOOM) * k;
+  const zoom = INTRO_ZOOM + (restZoom(w, h) - INTRO_ZOOM) * k;
   const my = ((zoom - 1) * h) / 2;
   const mx = ((zoom - 1) * w) / 2;
   return clampView({ zoom, ox: -mx * 0.55 * (1 - k), oy: my * (1 - k) }, w, h);
@@ -52,6 +68,13 @@ export function crowdLift(cheer: number, col: number, row: number, t: number): n
   return clamp(cheer, 0, 1) * Math.max(0, Math.sin(t * 9 - col * 0.55 + row * 1.3));
 }
 
+/** Seuil d'un bel échange : à partir de 10 frappes, le coup gagnant passe au ralenti. */
+export const BEL_ECHANGE = 10;
+/** Un échange long conclu par un coup gagnant (ou un ace) mérite le ralenti. */
+export function beauEchange(rally: number, gagnant: boolean): boolean {
+  return gagnant && rally >= BEL_ECHANGE;
+}
+
 export type PointWeight = 'normal' | 'fort' | 'decisif';
 
 export class Director {
@@ -63,6 +86,8 @@ export class Director {
   private slowTotal = 0;
   private pan = 0;
   private tension = 0;
+  /** Profondeur suivie (−1 = balle près de nous, 1 = au fond), lissée. */
+  private fond = 0;
   /** Enthousiasme du public (0 … 1). */
   cheer = 0;
   /** Effets réduits (qualité basse, mode accéléré) : cadre fixe, pas de ralenti. */
@@ -87,8 +112,12 @@ export class Director {
   /** Vitesse du temps de jeu à appliquer (1 = normal). */
   get timeScale(): number { return this.calm ? 1 : slowScale(this.slowLeft, this.slowTotal); }
 
-  /** dt réel ; ballN = position horizontale de la balle (−1 … 1) ; tense = balle de set ou de match en cours. */
-  update(dt: number, ballN: number, tense: boolean): void {
+  /**
+   * dt réel ; ballN = position horizontale de la balle (−1 … 1) ; tense = balle de set ou de match en cours ;
+   * depthN = position de la balle le long du court (−1 = notre fond de court, 1 = celui d'en face).
+   */
+  update(dt: number, ballN: number, tense: boolean, depthN = 0): void {
+    this.fond += (clamp(depthN, -1, 1) - this.fond) * Math.min(1, dt * 1.6);
     if (this.introT < INTRO_S) this.introT = Math.min(INTRO_S, this.introT + dt);
     this.slowLeft = Math.max(0, this.slowLeft - dt);
     this.punch = Math.max(0, this.punch - dt * (this.slowLeft > 0 ? 0.25 : 1.6));
@@ -101,12 +130,15 @@ export class Director {
     if (this.introActive) return introView(this.introT, w, h);
     if (this.calm) return { zoom: 1, ox: 0, oy: 0 };
     const p = smooth(this.punch);
-    const zoom = REST_ZOOM + 0.04 * this.tension + 0.16 * p;
+    const rest = restZoom(w, h);
+    const zoom = rest + 0.04 * this.tension + 0.16 * p;
     const mx = ((zoom - 1) * w) / 2;
+    // Suivi en profondeur, seulement quand la caméra est rapprochée : on montre le fond quand la balle y file.
+    const my = rest > REST_ZOOM + 1e-6 ? ((zoom - 1) * h) / 2 : 0;
     return clampView({
       zoom,
       ox: -this.pan * mx * 0.7 * (1 - p) + (0.5 - this.focusX) * w * (zoom - 1) * p,
-      oy: (0.5 - this.focusY) * h * (zoom - 1) * p,
+      oy: this.fond * my * (this.fond > 0 ? SUIVI_FOND : SUIVI_PRES) * (1 - p) + (0.5 - this.focusY) * h * (zoom - 1) * p,
     }, w, h);
   }
 }

@@ -43,6 +43,14 @@ Comme dans les bons jeux de tennis mobiles, le court aide à lire l'échange, sa
 
 Les aides ne s'affichent que pour les joueurs humains. Courbes testées dans `tests/reading.test.ts`.
 
+## Plus près du court (version 1.7)
+
+- **caméra rapprochée au téléphone** : tenu droit (à partir d'un écran de format 2:1), le cadre de jeu se rapproche d'un quart. Les joueurs grandissent, le court tient toujours en largeur, et le bas de l'écran, vide jusqu'ici au-dessus des commandes, se remplit. Les écrans plus courts et le paysage gardent l'ancien cadre ;
+- **suivi en profondeur** : quand la balle file au fond du court, le cadre glisse pour le montrer ; il revient vers nous quand elle approche ;
+- **ralenti sur un bel échange** : un coup gagnant (ou un ace) après 10 frappes ou plus passe au ralenti, avec « Quel échange ! » et le nombre de frappes.
+
+Courbes testées dans `tests/director.test.ts`.
+
 ## La frappe se sent (version 1.6)
 
 - **impact** : chaque coup laisse une onde et des éclats au point de contact, d'autant plus forts que la balle part vite (crème pour un coup normal, doré pour un « Parfait », corail pour un smash, couleur du coup signature) ;

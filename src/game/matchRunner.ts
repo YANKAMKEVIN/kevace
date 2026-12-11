@@ -9,6 +9,7 @@ import { IDLE, REASON_LABEL, type Intent, type MatchEvent } from '../match/types
 import { other, pressureLabel, type Side } from '../match/scoring';
 import { SURFACES } from '../data/venues';
 import type { PlayerStats } from '../match/player';
+import { beauEchange } from '../render/director';
 import { Renderer } from '../render/renderer';
 import { Hud, spoken } from '../ui/hud';
 import { mountTouch, setSpecialReady } from '../input/touch';
@@ -268,7 +269,8 @@ export class MatchRunner {
       const b = eng.ball;
       const pr = eng.score.winner === -1 && !this.setup.drill ? pressureLabel(eng.score) : null;
       const ballN = b.live ? (this.renderer.projectPoint(b.x, b.y, b.z).x / Math.max(1, window.innerWidth)) * 2 - 1 : 0;
-      dir.update(dt, ballN, !!pr && /set|match/.test(pr));
+      const depthN = b.live ? b.y / HALF_L : 0;
+      dir.update(dt, ballN, !!pr && /set|match/.test(pr), depthN);
       if (this.ended) dir.cheer = Math.max(dir.cheer, 0.8);
     }
     if (dir.introActive) {
@@ -391,10 +393,11 @@ export class MatchRunner {
         const big = e.reason === 'gagnant' || e.reason === 'ace';
         this.audio.crowd(big ? 0.8 : 0.4);
         if (!big && eng.rally > 6) this.audio.ooh();
-        this.direct(big || eng.rally > 8 ? 'fort' : 'normal', e.winner);
-        const label = REASON_LABEL[e.reason];
+        const bel = beauEchange(eng.rally, big);
+        this.direct(bel ? 'decisif' : big || eng.rally > 8 ? 'fort' : 'normal', e.winner);
+        const label = bel ? 'Quel échange !' : REASON_LABEL[e.reason];
         if (this.setup.drill) break;
-        this.hud.show(label, `Point ${w.def.short}${human && !this.setup.humans[other(e.winner)] ? ' ✦' : ''}`, 1300);
+        this.hud.show(label, `${bel ? `${eng.rally} frappes · ` : ''}Point ${w.def.short}${human && !this.setup.humans[other(e.winner)] ? ' ✦' : ''}`, bel ? 1800 : 1300);
         setTimeout(() => {
           if (!this.ended) this.audio.say(spoken(this.hud.call(eng)));
         }, 700);
