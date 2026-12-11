@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { Director, INTRO_S, REST_ZOOM, clampView, crowdLift, introView, slowScale } from '../src/render/director';
+import { BEL_ECHANGE, Director, INTRO_S, PORTRAIT_ZOOM, REST_ZOOM, beauEchange, clampView, crowdLift, introView, restZoom, slowScale } from '../src/render/director';
 import { Camera } from '../src/render/camera';
 import { standBands } from '../src/render/backdrop';
-import { HALF_L } from '../src/match/constants';
+import { DOUBLES_HALF_W, HALF_L } from '../src/match/constants';
 
 const SCREENS: [number, number][] = [[1280, 720], [390, 844], [844, 390], [2532, 1170]];
 /** L'image agrandie couvre-t-elle tout l'écran ? */
@@ -23,7 +23,7 @@ describe('réalisation du match', () => {
         prev = v.zoom;
       }
       const end = introView(INTRO_S, w, h);
-      expect(end.zoom).toBeCloseTo(REST_ZOOM, 6);
+      expect(end.zoom).toBeCloseTo(restZoom(w, h), 6);
       expect(end.ox).toBeCloseTo(0, 6);
       expect(end.oy).toBeCloseTo(0, 6);
     }
@@ -139,5 +139,61 @@ describe('stade', () => {
     const cam = new Camera();
     cam.fit({ w: 844, h: 390, top: 60, bottom: 20 });
     expect(cam.eyeY).toBeLessThan(-HALF_L - 5);
+  });
+
+  it('au téléphone tenu droit, la caméra se rapproche d’un quart sans perdre le court', () => {
+    for (const [w, h] of [[390, 844], [412, 915], [360, 780]] as [number, number][]) {
+      expect(restZoom(w, h)).toBe(PORTRAIT_ZOOM);
+      const cam = new Camera();
+      const top = 78 + h * 0.08;
+      const bottom = 190;
+      cam.fit({ w, h, top, bottom });
+      const d = new Director();
+      for (const fond of [-1, 0, 1]) {
+        for (let i = 0; i < 240; i++) d.update(1 / 60, 0, false, fond);
+        const v = d.view(w, h);
+        expect(v.zoom).toBeCloseTo(PORTRAIT_ZOOM, 3);
+        const ecran = (x: number, y: number, z: number) => {
+          const q = cam.project(x, y, z);
+          return { x: w / 2 + v.ox + (q.x - w / 2) * v.zoom, y: h / 2 + v.oy + (q.y - h / 2) * v.zoom };
+        };
+        // Les quatre coins du court en double restent dans l'écran, au-dessus des commandes tactiles.
+        for (const [x, y] of [[-DOUBLES_HALF_W, -HALF_L], [DOUBLES_HALF_W, -HALF_L], [-DOUBLES_HALF_W, HALF_L], [DOUBLES_HALF_W, HALF_L]] as [number, number][]) {
+          const p = ecran(x, y, 0);
+          expect(p.x).toBeGreaterThanOrEqual(0);
+          expect(p.x).toBeLessThanOrEqual(w);
+          expect(p.y).toBeGreaterThan(top);
+          expect(p.y).toBeLessThan(h - bottom + 60);
+        }
+        // Le joueur du bas, debout sur sa ligne de fond, mesure un quart de plus qu'avant.
+        const pieds = cam.project(0, -HALF_L, 0);
+        const tete = cam.project(0, -HALF_L, 1.8);
+        expect((pieds.y - tete.y) * v.zoom).toBeGreaterThan((pieds.y - tete.y) * REST_ZOOM * 1.18);
+      }
+    }
+    // Écran court (16:9) : pas la hauteur libre, le cadre ne change pas.
+    expect(restZoom(360, 640)).toBeCloseTo(REST_ZOOM, 6);
+    expect(restZoom(1280, 720)).toBe(REST_ZOOM);
+    expect(restZoom(844, 390)).toBe(REST_ZOOM);
+  });
+
+  it('la caméra rapprochée suit la balle en profondeur ; en paysage, le cadre ne bouge pas', () => {
+    const fond = (w: number, h: number, depth: number): number => {
+      const d = new Director();
+      for (let i = 0; i < 240; i++) d.update(1 / 60, 0, false, depth);
+      return d.view(w, h).oy;
+    };
+    expect(fond(390, 844, 1)).toBeGreaterThan(30);
+    expect(fond(390, 844, -1)).toBeLessThan(-15);
+    expect(fond(390, 844, 0)).toBeCloseTo(0, 6);
+    expect(fond(1280, 720, 1)).toBeCloseTo(0, 6);
+  });
+
+  it('un bel échange (10 frappes) conclu par un coup gagnant passe au ralenti', () => {
+    expect(BEL_ECHANGE).toBe(10);
+    expect(beauEchange(10, true)).toBe(true);
+    expect(beauEchange(14, true)).toBe(true);
+    expect(beauEchange(9, true)).toBe(false);
+    expect(beauEchange(15, false)).toBe(false);
   });
 });
